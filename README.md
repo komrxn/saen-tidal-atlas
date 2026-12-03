@@ -8,7 +8,7 @@ Scroll through the atlas or choose **Present** to walk through it checkpoint by 
 
 ## Build
 
-Run `npm ci` and `npm run build` with Node.js 20 or newer. The result, `dist/index.html`, opens directly in a modern browser and includes the images, styles and scripts. The full 3D model uses WebGL 2. A schematic is available when WebGL cannot initialize.
+Run `npm ci` and `npm run build` with Node.js 20 or newer. The web build lives in `dist/`. To open the self-contained version directly in a browser, use `.offline/index.html`. The full 3D model uses WebGL 2. A schematic is available when WebGL cannot initialize.
 
 ## Credits
 
