@@ -5,9 +5,12 @@ import {createFilmFields} from './fields.js';
 import {mountTalrenMap} from './map-shot.jsx';
 import {mountCalderaShot} from './terrain.js';
 import {initAtlas} from './atlas.js';
+import './spatial.css';
+import {createSpatialJourney} from './spatial-journey.js';
 
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const current = document.querySelector('#current-era');
+const journeyCanvas = document.querySelector('#journey-canvas');
 const position = document.querySelector('#film-position');
 const progress = document.querySelector('#film-progress');
 const stages = [...document.querySelectorAll('.shot')].map(node => ({
@@ -66,6 +69,10 @@ let scheduled = false;
 let activeIndex = -1;
 let lastHeight = 0;
 let lastWidth = 0;
+let journey;
+let spatialActive = false;
+let lastJourney = -1;
+let reloadJourney = false;
 
 const clamp = value => Math.max(0, Math.min(value, 1));
 const mix = (start, end, amount) => start + (end - start) * amount;
@@ -113,11 +120,14 @@ function drawShot(stage, p, width) {
     copyFrame(stage.after, line, 17 * (1 - line));
   }
   if (id === 'home') {
-    introFooter.style.opacity = (1 - easeBetween(fade, .35, .88) * .76).toFixed(3);
+    const opacity = (1 - easeBetween(fade, .35, .88) * .76).toFixed(3);
+    if (spatialActive) introFooter.style.setProperty('--intro-alpha',opacity);
+    else introFooter.style.opacity = opacity;
   }
   if (stage.map) {
     const exit = easeBetween(fade, .32, .62);
-    stage.map.style.opacity = (1 - exit).toFixed(3);
+    if (spatialActive) stage.map.style.setProperty('--map-alpha',(1 - exit).toFixed(3));
+    else stage.map.style.opacity = (1 - exit).toFixed(3);
     stage.plate.style.opacity = exit.toFixed(3);
     if (stage.location) stage.location.style.opacity = exit.toFixed(3);
     mapFrame ??= mountTalrenMap(document.querySelector('#map-composition'));
@@ -155,7 +165,7 @@ function drawShot(stage, p, width) {
     stage.plate.style.opacity = '1';
     modelShot.style.opacity = '0';
   }
-  if (stage.shader) {
+  if (stage.shader && !spatialActive) {
     updateField(stage.shader, fade);
     if (id === 'storm' || id === 'war') stage.shader.style.opacity = (.38 * (1 - easeBetween(fade, .35, .7))).toFixed(3);
   }
@@ -179,10 +189,28 @@ function refresh() {
     position.textContent = index ? `${String(index).padStart(2, '0')} / ${String(stages.length - 1).padStart(2, '0')}` : 'PROLOGUE';
   }
   if (motion.matches) return;
+  if (spatialActive) {
+    const preceding = rects.findLastIndex(rect => rect.top <= 0);
+    const sceneIndex = Math.max(0, preceding);
+    const rect = rects[sceneIndex];
+    const cameraTravel = Math.min(stages.length - .46, sceneIndex + clamp(-rect.top / Math.max(rect.height,1)));
+    if (Math.abs(cameraTravel - lastJourney) > .0001 || changedSize || reloadJourney) {
+      lastJourney = cameraTravel;
+      reloadJourney = false;
+      journeyCanvas.dataset.travel = cameraTravel.toFixed(4);
+      journey(cameraTravel, width, height);
+    }
+  }
   for (const [i, stage] of stages.entries()) {
     const {top, bottom, height: sectionHeight} = rects[i];
     if (top > height + 64 || bottom < -64) continue;
-    const p = clamp(-top / Math.max(sectionHeight - stage.frame.clientHeight, 1));
+    const span = Math.max(sectionHeight - stage.frame.clientHeight, 1);
+    const p = clamp(-top / span);
+    if (spatialActive) {
+      const arriving = 1 - easeBetween(0, height * .34, Math.max(top,0));
+      const departing = 1 - easeBetween(0, height * .27, Math.max(-top - span,0));
+      stage.frame.style.setProperty('--chapter-presence',(arriving * departing).toFixed(4));
+    }
     if (Math.abs(p - stage.last) < .0001 && !changedSize) continue;
     stage.last = p;
     drawShot(stage, p, width);
@@ -197,6 +225,19 @@ function requestFrame() {
 
 function setMode() {
   document.documentElement.classList.toggle('film-active', !motion.matches);
+  if (!motion.matches && journey === undefined) {
+    journey = createSpatialJourney(journeyCanvas, stages, () => {
+      reloadJourney = true;
+      requestFrame();
+    }, () => {
+      journey = null;
+      setMode();
+    });
+  }
+  spatialActive = Boolean(journey) && !motion.matches;
+  document.documentElement.classList.toggle('spatial-active', spatialActive);
+  journeyCanvas.hidden = !spatialActive;
+  lastJourney = -1;
   for (const stage of stages) {
     stage.last = -1;
     if (!motion.matches) continue;

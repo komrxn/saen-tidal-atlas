@@ -15,3 +15,9 @@ Scroll position controls the film camera, shot transitions and water level. The 
 ## Credits
 
 Original fictional world, story, images and interfaces developed for an educational project. Built with Three.js, Anime.js, Manrope and Remotion Player. Six shaders are adapted from [ThreeUI Community](https://threeui.com/browse) under its [MIT license](src/threeui/LICENSE). The build includes third-party notices and the [Remotion license](src/REMOTION-LICENSE.md).
+
+## Spatial direction
+
+The Tidal Archive uses a single Three.js viewpoint along a curving route through original basalt chambers. Mounted images and lanterns occupy separate positions in the world. Tide material, the camera and the cutaway take their frame from scroll position. The illustrated layout remains available in reduced-motion mode and when WebGL 2 cannot initialize.
+
+References: [Kage’s depth and camera flow](https://threeui.com/landing-pages/kage-landing-page) and [Folvra’s paper-led presentation](https://threeui.com/landing-pages/folvra).
