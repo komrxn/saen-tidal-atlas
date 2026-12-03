@@ -4,34 +4,38 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b110f">
-  <meta name="description" content="Scroll through the history of Saen, from the first fishing camp in a flooded volcano to three cities facing a choice about their future.">
+  <meta name="description" content="Follow twelve eras of Saen, from a fishing camp to a connected coastal society. Explore its research tree and test the choices that shaped it.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Crect width=%2740%27 height=%2740%27 rx=%2720%27 fill=%27%231b251f%27/%3E%3Cpath d=%27M10 16q10-5 20-3m-20 8q10-5 20-3m-20 8q10-5 20-3%27 stroke=%27%23e4cda0%27 stroke-width=%272%27 stroke-linecap=%27round%27 fill=%27none%27/%3E%3C/svg%3E">
-  <title>SAEN — A Civilization Shaped by the Tide</title>
+  <title>SAEN — A Place on the High Stair</title>
 </head>
 <body>
   <a class="skip" href="#origins">Skip to the first chapter</a>
   <header class="film-header">
     <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>SAEN</a>
-    <p class="film-era"><span></span><span id="current-era">A civilization shaped by the tide</span></p>
-    <span id="film-position" class="film-position" aria-hidden="true">PROLOGUE</span>
+    <p class="film-era"><span></span><span id="current-era">A place on the high stair</span></p>
+    <nav class="film-nav" aria-label="Chapters and interactions">
+      <span id="film-position" class="film-position" aria-hidden="true">PROLOGUE</span>
+      <button data-panel="chapters" hidden>Chapters</button>
+      <button data-panel="tree" class="film-nav-main" hidden><span>Development </span>Tree</button>
+    </nav>
     <div class="film-progress" aria-hidden="true"><i id="film-progress"></i></div>
   </header>
   <main>
     <section class="shot shot-intro" id="home" data-era="Prologue">
       <div class="shot-frame">
-        <div class="plate plate-city" data-plate="primary"><img src="./assets/hero.webp" width="1920" height="1081" fetchpriority="high" alt="A city of stone bridges and terraces on the wall of a flooded volcano"></div>
+        <div class="plate plate-city" data-plate="primary"><img src="./assets/modern.webp" width="1680" height="946" fetchpriority="high" alt="A modern waterfront city built around an old basalt viaduct inside a flooded volcano"></div>
         <div class="shot-shader wash-sea" data-field="emerald" aria-hidden="true"></div>
         <div class="shot-shade"></div>
         <div class="composition hero-composition">
           <div class="caption" data-beat>
-            <p class="period">An illustrated history</p>
+            <p class="period">A history in twelve chapters</p>
             <h1>SAEN</h1>
-            <p class="hero-line">A civilization shaped by the tide.</p>
+            <p class="hero-line">A place on the high stair.</p><p class="hero-hook">Miro’s phone says the path is open. His grandmother points to a yellow flag.</p>
           </div>
         </div>
         <div class="intro-footer">
           <a href="#origins" class="begin"><span aria-hidden="true">↓</span> Scroll to begin</a>
-          <span>Tev Harbour · Year 371</span>
+          <button class="begin-secondary" data-panel="tree" hidden>Explore the development tree</button><span>Un Caldera · Year 824</span>
         </div>
       </div>
     </section>
@@ -52,7 +56,7 @@
           <div class="caption" data-beat>
             <p class="period">The First Settlement · c. 2400 before the Reckoning</p>
             <h3>A spring above the sea.</h3>
-            <p>Fishers found fresh water on the north wall. A tide swept away the shelters they left by the sea. The next winter, their families built on a higher ledge. That camp would become Tev.</p>
+            <p>When a tide takes the nets, Ila carries the drinking water above the shore. Her family spends the winter beside the spring. The camp becomes Tev.</p><p class="line-spoken">“We need the boat by morning. We need the water tonight.” <cite>Ila, fisher</cite></p>
           </div>
         </div>
         <div class="shot-location">North shore of Un</div>
@@ -76,9 +80,10 @@
           <div class="caption" data-beat>
             <p class="period">The Stone Age · c. 1550 before the Reckoning</p>
             <h2>The first stair.</h2>
-            <p>They chipped volcanic glass into blades, weighted their nets with basalt and cut steps down to the water. When the third step disappeared, everyone knew it was time to climb.</p>
+            <p>Tar’s sister turns her ankle on the wet stones. The fishing families set aside a few tides to cut a common stair. Its third step becomes the warning line.</p><p class="line-spoken">“When the third step goes under, watch me.” <cite>Tar, fisher</cite></p>
           </div>
         </div>
+        <div class="scene-actions"><button data-panel="tides" hidden>Try the third step</button></div>
       </div>
     </section>
 
@@ -92,9 +97,10 @@
           <div class="caption" data-beat>
             <p class="period">The Bronze Age · c. 650 before the Reckoning</p>
             <h2>Bronze opens the bay.</h2>
-            <p>Traders brought copper and tin. Local workshops cast hinges and hooks, fitted moorings that could rise with the tide and hauled cargo up to the dry terraces. Tev grew into a port. Nera farmed the shallows. Vel stored rainwater.</p>
+            <p>Noen casts a bronze hinge that stays free as a boat rises with the tide. Hoists carry more cargo uphill. Tev grows into a port, Nera farms the shallow water and Vel stores rain.</p>
           </div>
         </div>
+        <div class="scene-actions"><button data-panel="tree" data-node="hoists" hidden>Trace bronze hoists</button><button data-panel="world" hidden>Explore the shores</button></div>
       </div>
     </section>
 
@@ -116,10 +122,11 @@
           <div class="caption" data-beat>
             <p class="period">The First Shared Culture · Year 0</p>
             <h2>One mark. One name.</h2>
-            <p>Tev, Nera and Vel traded every day, but each measured the tide from a different mark. They agreed on a single waterline and a common calendar. <em>Sa en</em> meant “common mark.” It became their name.</p>
-            <p class="beat-after">Three short bell strikes opened the markets on all three shores.</p>
+            <p>Mera carries jars from Vel. The same delivery is late in Tev and early in Nera because each shore uses its own tide marks. They set one mark and start a common calendar. <em>Sa en</em>, their phrase for the common mark, becomes their name.</p>
+            <p class="beat-after">Three short bells open the markets. Upstairs, neighbours share a landing, water and a jar of fish. Whoever empties the jar refills it.</p>
           </div>
         </div>
+        <div class="scene-actions"><button data-panel="tree" data-node="common" hidden>Uncover the common mark</button></div>
       </div>
     </section>
 
@@ -133,7 +140,7 @@
           <div class="caption" data-beat>
             <p class="period">The Black Salt Storm · Year 117</p>
             <h2>The locked gate.</h2>
-            <p>At night the sea rose faster than the warning spread. Families ran uphill and reached a private crossing. The gate was locked. The cities counted 612 people lost in the storm.</p>
+            <p>Roa Ten runs uphill after a signal breaks. At the high crossing, people are already pressed against a locked gate. In the morning, the three cities start a list of names. It eventually holds 612.</p>
           </div>
           <div class="caption" data-beat>
             <p class="period">The Treaty of Three Terraces · Year 118</p>
@@ -141,6 +148,7 @@
             <p>The three cities made their upper crossings public and formed an assembly. On the anniversary, families light lamps on the steps. They leave one flight clear for anyone who needs to pass.</p>
           </div>
         </div>
+        <div class="scene-actions"><button data-panel="tree" data-node="passage" hidden>Explore the right of passage</button></div>
       </div>
     </section>
 
@@ -160,34 +168,133 @@
           <div class="caption" data-beat>
             <p class="period">Science &amp; Memory · From Year 203</p>
             <h2>They taught bronze to speak.</h2>
-            <p>A speaker’s voice moved a needle that cut a groove in wax. A bronze copy kept the sound. In court, people could hear the witness and compare the voice with the clerk’s notes.</p>
-            <p class="beat-after">Children learned three different things to say: “I saw it,” “it’s in the record,” and “someone told me.”</p>
+            <p>Thea Ru records a voice on wax and preserves it in bronze. At first only wealthy neighbours can afford it. In Year 244, Inna brings a district recording to a hearing and asks for her words to sit beside the official account.</p>
+            <p class="beat-after">“I don’t get to change his voice. I get to leave mine beside it.” <cite>Inna, witness</cite></p>
           </div>
         </div>
+        <div class="scene-actions"><button data-panel="tree" data-node="archive" hidden>Explore the open archive</button></div>
       </div>
     </section>
 
-    <section class="shot shot-future shot-two" id="today" data-era="The Next Tide">
+    <section class="shot shot-future shot-two" id="threshold" data-era="The Eastern Threshold">
       <div class="shot-frame">
-        <div class="plate plate-harbour" data-plate="primary"><img src="./assets/hero.webp" width="1920" height="1081" alt="Tev's terraced harbour, the port at the centre of the barrier debate" loading="lazy"></div>
+        <div class="plate plate-harbour" data-plate="primary"><img src="./assets/hero.webp" width="1920" height="1081" alt="The inner harbour of Tev under the north wall" loading="lazy"></div>
         <div class="shot-shader wash-future" data-field="matrix" aria-hidden="true"></div>
         <div class="model-shot" aria-hidden="true">
           <canvas id="film-model"></canvas>
-          <div class="model-key"><i></i><span>Un Caldera · Storm height</span><strong id="film-water">+0.7 m</strong></div>
+          <div class="model-key"><i></i><span>Un Caldera · Third surge</span><strong id="film-water">+0.7 m</strong></div>
         </div>
         <div class="shot-shade"></div>
         <div class="composition">
           <div class="caption" data-beat>
-            <p class="period">The Next Tide · Year 371</p>
-            <h2>The water rises again.</h2>
-            <p>A recent surge reached 6.8 metres. Engineers want to close gates around Tev’s harbour in the next storm. The diverted current would run past Nera’s docks and mussel farms.</p>
+            <p class="period">The Eastern Threshold · 370–392</p>
+            <h2>Two gauges, both right.</h2>
+            <p>At +6.8 m, a surge tears away Lira Vet’s mother’s market stall. Tev wants a barrier to reopen its harbour sooner. Nera would take the current. Lira brings two readings to the council.</p>
           </div>
-          <div class="caption final-caption" data-beat>
-            <p class="period">Year 371 · The decision is still open</p>
-            <h3>Who gets to stay dry?</h3>
-            <p>Saen began with families sharing a stair. Now three cities must decide who pays to keep the next storm out.</p>
+          <div class="caption" data-beat>
+            <p class="period">The council builds west · Year 392</p>
+            <h3>Build a way around.</h3>
+            <p class="line-spoken">“The dock gauge is right. Ours is right too. The water reached us at different times.” <cite>Lira Vet, apprentice gauge keeper</cite></p>
+            <p>The cities start a grain reserve and build a public road high above the western shore. Nera spends twenty more years waiting for the road.</p>
           </div>
         </div>
+        <div class="scene-actions"><button data-panel="decisions" data-case="threshold" hidden>Test the council’s options</button><button data-panel="tides" hidden>Raise the water</button></div>
+      </div>
+    </section>
+
+    <section class="shot shot-machine" id="machine" data-era="The Machine Age">
+      <div class="shot-frame">
+        <div class="plate plate-machine" data-plate="primary"><img src="./assets/machine.webp" width="1680" height="946" alt="A steam freight train crossing the high road above the old harbour" loading="lazy"></div>
+        <div class="shot-shader wash-bronze" data-field="liquid" aria-hidden="true"></div>
+        <div class="shot-shade"></div>
+        <div class="composition">
+          <div class="caption" data-beat>
+            <p class="period">The Machine Age · 468–503</p>
+            <h2>Half a day gained.</h2>
+            <p>Sena Mer’s train brings flour across the caldera before the lower market opens. Her father used to carry sacks across that same bridge. Now smoke enters their windows and his shift vanishes.</p>
+            <p class="line-spoken">“The train gave us half a day back. My father lost his whole shift.” <cite>Sena Mer, train driver</cite></p>
+          </div>
+        </div>
+        <div class="scene-actions"><button data-panel="tree" data-node="repair" hidden>Explore the repair cooperatives</button></div>
+      </div>
+    </section>
+
+    <section class="shot shot-war shot-two" id="war" data-era="War of the Outer Roads">
+      <div class="shot-frame">
+        <div class="plate plate-war" data-plate="primary"><img src="./assets/war.webp" width="1680" height="946" alt="People carrying bundles to a relief ferry under the high road" loading="lazy"></div>
+        <div class="plate plate-war-after" data-plate="secondary"><img src="./assets/war.webp" width="1680" height="946" alt="" loading="lazy"></div>
+        <div class="shot-shader wash-storm" data-field="stream" aria-hidden="true"></div>
+        <div class="shot-shade"></div>
+        <div class="composition">
+          <div class="caption" data-beat>
+            <p class="period">War of the Outer Roads · 529–542</p>
+            <h2>Who owns the strait?</h2>
+            <p>After grain shipments fail, Ossara’s Convoy League presses its claim to inspect the strait. A debt dispute becomes a blockade. Saen opens its grain stores, but the ration lists stop at the city limits.</p>
+          </div>
+          <div class="caption" data-beat>
+            <p class="period">The Harbor Accord · Year 542</p>
+            <h3>Families live on both shores.</h3>
+            <p class="line-spoken">“On your map, the strait ends at a line. My child lives on both sides.” <cite>Sela Dor, boat worker</cite></p>
+            <p>Ivara takes in families and brokers a treaty that reopens civilian crossings. When Tess finds her sister in Morai, her niece already speaks two languages.</p>
+          </div>
+        </div>
+        <div class="scene-actions"><button data-panel="world" data-region="ossara" hidden>See the four sides</button><button data-panel="decisions" data-case="war" hidden>Choose a wartime policy</button></div>
+      </div>
+    </section>
+
+    <section class="shot shot-electric" id="electric" data-era="The Electric Shore">
+      <div class="shot-frame">
+        <div class="plate plate-electric" data-plate="primary"><img src="./assets/electric.webp" width="1680" height="946" alt="A worker holds a lantern at a waterfront signal station during a blackout" loading="lazy"></div>
+        <div class="shot-shader wash-future" data-field="ribbon" aria-hidden="true"></div>
+        <div class="shot-shade"></div>
+        <div class="composition">
+          <div class="caption" data-beat>
+            <p class="period">The Electric Shore · 585–610</p>
+            <h2>Then the lights go out.</h2>
+            <p>Electricity drains the quays and keeps hospitals open at night. One fault stops Nera’s pump and its warning speaker at the same time. Rian Ten finds an old bell that hardly anyone knows how to ring.</p>
+            <p class="line-spoken">“Leave the bell here. I’ll show the watch how to ring it.” <cite>Rian Ten, electrical mechanic</cite></p>
+          </div>
+        </div>
+        <div class="scene-actions"><button data-panel="tree" data-node="backup" hidden>Open the electrical branch</button></div>
+      </div>
+    </section>
+
+    <section class="shot shot-network" id="network" data-era="The Network Age">
+      <div class="shot-frame">
+        <div class="plate plate-network" data-plate="primary"><img src="./assets/network.webp" width="1680" height="946" alt="An archivist transfers a bronze recording into the public digital archive" loading="lazy"></div>
+        <div class="shot-shader wash-science" data-field="matrix" aria-hidden="true"></div>
+        <div class="shot-shade"></div>
+        <div class="composition">
+          <div class="caption" data-beat>
+            <p class="period">The Network Age · 681–724</p>
+            <h2>Open the record.</h2>
+            <p>Nel Aru finds Inna’s voice in the digital archive. A landlord asks for a list of people evacuated in the last storm. Lia Noen puts a different rule on the screen: share the reading and its source, protect the people.</p>
+            <p class="line-spoken">“Show the water, the gauge, and the time. Keep the list of names with the rescue crews.” <cite>Lia Noen, tide observer</cite></p>
+          </div>
+        </div>
+        <div class="scene-actions"><button data-panel="tree" data-node="signal" hidden>Follow the right to a signal</button></div>
+      </div>
+    </section>
+
+    <section class="shot shot-present shot-two" id="today" data-era="A Place on the High Stair">
+      <div class="shot-frame">
+        <div class="plate plate-modern" data-plate="primary"><img src="./assets/modern.webp" width="1680" height="946" alt="Electric trains and terraced neighbourhoods above the sea in present-day Saen" loading="lazy"></div>
+        <div class="shot-shader wash-future" data-field="emerald" aria-hidden="true"></div>
+        <div class="shot-shade"></div>
+        <div class="composition">
+          <div class="caption" data-beat>
+            <p class="period">The present · Year 824</p>
+            <h2>Three seconds late.</h2>
+            <p>Miro’s phone still says the lower path is open. His grandmother points to a yellow shore sign. A dispatcher checks the two readings and opens the high route while the old alert is still on his screen.</p>
+          </div>
+          <div class="caption" data-beat>
+            <p class="period">A place on the high stair · Year 824</p>
+            <h3>Someone’s still coming.</h3>
+            <p>By evening the passage is clear and the next storm budget is open. Wetlands, higher walkways and independent alerts would each help a different neighbour first.</p>
+            <p class="line-spoken">“Leave room in the middle. Someone’s still coming.” <cite>Ada Vet, dispatcher</cite></p>
+          </div>
+        </div>
+        <div class="scene-actions"><button data-panel="decisions" data-case="present" hidden>Set Saen’s next priority</button><button data-panel="tree" data-node="spillways" hidden>Explore the full tree</button></div>
       </div>
     </section>
   </main>
@@ -196,6 +303,116 @@
     <p>SAEN · An original fictional civilization</p>
     <a href="https://github.com/komrxn/saen-tidal-atlas">Credits &amp; source</a>
   </footer>
+  <dialog id="saen-atlas" class="atlas-sheet" aria-labelledby="atlas-heading">
+    <div class="atlas-inner">
+      <header class="atlas-header">
+        <div><p class="atlas-kicker">The Saen record</p><h2 id="atlas-heading">How Saen developed</h2></div>
+        <button class="atlas-close" type="button" aria-label="Close exploration" data-atlas-close>×</button>
+      </header>
+      <div class="atlas-tabs" role="tablist" aria-label="Explore Saen">
+        <button id="atlas-tab-tree" type="button" role="tab" aria-controls="atlas-tree" aria-selected="true" data-atlas-tab="tree">Development tree</button>
+        <button id="atlas-tab-decisions" type="button" role="tab" aria-controls="atlas-decisions" aria-selected="false" tabindex="-1" data-atlas-tab="decisions">Council choices</button>
+        <button id="atlas-tab-world" type="button" role="tab" aria-controls="atlas-world" aria-selected="false" tabindex="-1" data-atlas-tab="world">World map</button>
+        <button id="atlas-tab-tides" type="button" role="tab" aria-controls="atlas-tides" aria-selected="false" tabindex="-1" data-atlas-tab="tides">Tide lab</button>
+        <button id="atlas-tab-chapters" type="button" role="tab" aria-controls="atlas-chapters" aria-selected="false" tabindex="-1" data-atlas-tab="chapters">Chapters</button>
+      </div>
+      <section id="atlas-tree" class="atlas-panel" role="tabpanel" aria-labelledby="atlas-tab-tree">
+        <div class="atlas-controls">
+          <label for="tree-era">Progress through <select id="tree-era"></select></label>
+          <p>Choose a milestone. Its incoming lines show what Saen needed first.</p>
+        </div>
+        <div class="tree-layout">
+          <div class="tree-scroll" tabindex="0" aria-label="Scrollable development graph">
+            <div id="tree-board" class="tree-board"><svg id="tree-links" aria-hidden="true"></svg></div>
+          </div>
+          <article class="tree-inspector" aria-label="Selected milestone" aria-live="polite">
+            <p id="tree-node-stamp" class="atlas-kicker"></p>
+            <h3 id="tree-node-title"></h3>
+            <dl class="node-facts">
+              <div><dt>Investment</dt><dd id="tree-investment"></dd></div>
+              <div><dt>What changed</dt><dd id="tree-effect"></dd></div>
+              <div><dt>What it cost</dt><dd id="tree-cost"></dd></div>
+            </dl>
+            <div class="tree-needs"><p>Prerequisites</p><div id="tree-prerequisites"></div></div>
+            <div id="witness-desk" class="witness-desk" hidden>
+              <p>Compare accounts of one tide</p>
+              <div id="witness-options" aria-label="Types of testimony"></div>
+              <p id="witness-account" aria-live="polite"></p>
+            </div>
+            <a class="atlas-action" id="tree-jump" data-chapter-link>Watch this chapter</a>
+          </article>
+        </div>
+        <p class="atlas-footnote">BR means before the Reckoning. Faded milestones come after the selected chapter.</p>
+      </section>
+      <section id="atlas-decisions" class="atlas-panel" role="tabpanel" aria-labelledby="atlas-tab-decisions" hidden>
+        <div id="case-list" class="atlas-pill-list" aria-label="Historical decisions"></div>
+        <div class="decision-layout">
+          <div class="decision-options">
+            <p id="case-date" class="atlas-kicker"></p><h3 id="case-title"></h3><p id="case-situation"></p>
+            <fieldset id="case-choices"><legend>Make a choice</legend></fieldset>
+          </div>
+          <article class="decision-impact" aria-live="polite">
+            <p class="atlas-kicker">Consequence</p><h3 id="case-impact-title">Choose a policy</h3>
+            <p id="case-impact-copy">Try an option to see who benefits first and who carries the cost.</p>
+            <div id="case-meters"></div>
+            <p id="case-scale" class="atlas-footnote" hidden>Illustrative comparison, from 1 (weak) to 5 (strong).</p>
+            <div class="canon"><strong>What happened in the film</strong><p id="case-canonical"></p></div>
+          </article>
+        </div>
+      </section>
+      <section id="atlas-world" class="atlas-panel" role="tabpanel" aria-labelledby="atlas-tab-world" hidden>
+        <div class="world-layout">
+          <div class="world-chart">
+            <svg viewBox="0 0 760 480" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <pattern id="age-grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#cae4d1" opacity=".13"/></pattern>
+              </defs>
+              <rect width="760" height="480" fill="url(#age-grid)"/>
+              <path class="continent coast-talren" d="M0 0h161l17 25 59 31 14 28-16 35 22 34-22 30 20 37-14 21-25-21-32 34 15 37-49 35-32 7-18 46-49 12L0 374Z"/>
+              <path class="continent coast-ossara" d="M760 18v264l-38 4-32-25-34 7-42-30-12-33-60-17-27-32 24-32-9-30 45-27 41-11 41-36Z"/>
+              <path class="continent coast-ivara" d="M257 480l28-27 31-39-6-25 29-18 40 6 28-20 55-16 56 18 44 30 48 19 41 72Z"/>
+              <path class="ocean-route" d="M216 211Q290 166 353 247T577 165M353 247Q420 273 432 370M216 211Q272 320 432 370"/>
+              <text x="304" y="134">EASTERN SEA</text>
+            </svg>
+            <div id="world-pins" aria-label="Places on the map"></div>
+          </div>
+          <article class="world-record" aria-live="polite">
+            <p id="world-place" class="atlas-kicker"></p><h3 id="world-name"></h3>
+            <dl class="node-facts">
+              <div><dt>Before the blockade</dt><dd id="world-trade"></dd></div>
+              <div><dt>During the war</dt><dd id="world-war"></dd></div>
+              <div><dt>After the accord</dt><dd id="world-treaty"></dd></div>
+            </dl>
+            <a class="atlas-action" href="#war" data-chapter-link>Watch the war chapter</a>
+          </article>
+        </div>
+      </section>
+      <section id="atlas-tides" class="atlas-panel" role="tabpanel" aria-labelledby="atlas-tab-tides" hidden>
+        <div class="lab-layout">
+          <div class="lab-view">
+            <canvas id="lab-canvas" aria-label="Rotatable three-dimensional cutaway of Un Caldera"></canvas>
+            <div id="lab-fallback" class="lab-fallback" hidden aria-hidden="true"><div id="lab-flood-sheet"></div><i></i><i></i><i></i></div>
+            <p class="lab-map-label">Un Caldera · 19 km across</p>
+          </div>
+          <div class="lab-controls">
+            <p class="atlas-kicker">The third step</p><h3>Raise the water.</h3>
+            <p>At +3 m the low passage closes. Most permanent housing begins around +8 m.</p>
+            <label for="lab-height">Water height <output id="lab-height-label" for="lab-height">+0.7 m</output></label>
+            <input id="lab-height" type="range" min="0" max="8.4" step=".1" value=".7">
+            <label for="lab-orbit">Viewing angle</label><input id="lab-orbit" type="range" min="0" max="100" value="32">
+            <div class="lab-presets">
+              <button type="button" data-water=".7">Low water</button><button type="button" data-water="3">Third step</button><button type="button" data-water="6.8">Year 370 surge</button>
+            </div>
+            <p id="lab-status" class="lab-status" role="status"></p>
+          </div>
+        </div>
+      </section>
+      <section id="atlas-chapters" class="atlas-panel" role="tabpanel" aria-labelledby="atlas-tab-chapters" hidden>
+        <p class="chapter-intro">Start anywhere. The film resumes at the beginning of that chapter.</p>
+        <div id="atlas-chapter-list" class="chapter-grid"></div>
+      </section>
+    </div>
+  </dialog>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

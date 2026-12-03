@@ -4,6 +4,7 @@ import {animate} from 'animejs';
 import {createFilmFields} from './fields.js';
 import {mountTalrenMap} from './map-shot.jsx';
 import {mountCalderaShot} from './terrain.js';
+import {initAtlas} from './atlas.js';
 
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const current = document.querySelector('#current-era');
@@ -34,7 +35,12 @@ const directions = {
   culture: [22, -25, .2],
   storm: [-40, -12, .29],
   science: [-40, 16, .24],
-  today: [35, -38, .22],
+  threshold: [35, -38, .22],
+  machine: [-45, 18, .20],
+  war: [-42, -16, .26],
+  electric: [-38, -24, .22],
+  network: [-35, 15, .19],
+  today: [26, -24, .19],
 };
 
 const modelShot = document.querySelector('.model-shot');
@@ -134,7 +140,7 @@ function drawShot(stage, p, width) {
       spark.style.transform = `translate3d(${push * (a - .45) * 112}px,${-push * (46 + b * 147)}px,0)`;
     });
   }
-  if (id === 'today' && fade >= .27) {
+  if (id === 'threshold' && fade >= .27) {
     if (modelFrame === undefined) modelFrame = mountCalderaShot(modelCanvas);
     if (modelFrame) {
       const dissolve = easeBetween(fade, .3, .57);
@@ -145,13 +151,13 @@ function drawShot(stage, p, width) {
       waterLabel.textContent = `+${level.toFixed(1)} m`;
       modelFrame(tide, level);
     }
-  } else if (id === 'today') {
+  } else if (id === 'threshold') {
     stage.plate.style.opacity = '1';
     modelShot.style.opacity = '0';
   }
   if (stage.shader) {
     updateField(stage.shader, fade);
-    if (id === 'storm') stage.shader.style.opacity = (.38 * (1 - easeBetween(fade, .35, .7))).toFixed(3);
+    if (id === 'storm' || id === 'war') stage.shader.style.opacity = (.38 * (1 - easeBetween(fade, .35, .7))).toFixed(3);
   }
 }
 
@@ -169,7 +175,7 @@ function refresh() {
   if (index >= 0 && index !== activeIndex) {
     activeIndex = index;
     const title = stages[index].node.dataset.era;
-    current.textContent = index ? title : 'A civilization shaped by the tide';
+    current.textContent = index ? title : 'A place on the high stair';
     position.textContent = index ? `${String(index).padStart(2, '0')} / ${String(stages.length - 1).padStart(2, '0')}` : 'PROLOGUE';
   }
   if (motion.matches) return;
@@ -210,4 +216,5 @@ window.addEventListener('scroll', requestFrame, {passive: true});
 window.addEventListener('resize', requestFrame, {passive: true});
 window.addEventListener('pageshow', requestFrame);
 motion.addEventListener('change', setMode);
+initAtlas(() => stages[activeIndex]?.node.id ?? 'home');
 setMode();
