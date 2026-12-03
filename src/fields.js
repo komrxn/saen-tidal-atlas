@@ -51,18 +51,15 @@ function makeMaterial({fragment, tint, settings = {}}) {
   });
 }
 
-export function initFields(motion) {
-  const fieldsOnPage = [...document.querySelectorAll('[data-shader]')];
-  const active = new Set();
-  const state = new Map();
+export function createFilmFields() {
+  const state = new WeakMap();
+  const scene = new THREE.Scene();
+  const camera = new THREE.Camera();
   let renderer;
   let mesh;
-  let frame;
-  let last = 0;
-  let lost = false;
-  let signalTime = -Infinity;
+  let unavailable = false;
 
-  function startRenderer() {
+  function prepare() {
     const source = document.createElement('canvas');
     const context = source.getContext('webgl2', {antialias: false, alpha: true, powerPreference: 'low-power'});
     if (!context) return false;
@@ -71,86 +68,40 @@ export function initFields(motion) {
     renderer.setClearColor(0, 0);
     mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
     mesh.frustumCulled = false;
-    source.addEventListener('webglcontextlost', () => {
-      lost = true;
-      for (const {canvas} of state.values()) canvas.remove();
-    }, {once: true});
+    scene.add(mesh);
+    source.addEventListener('webglcontextlost', () => { unavailable = true; }, {once: true});
     return true;
   }
-  const scene = new THREE.Scene();
-  const camera = new THREE.Camera();
-  function render(now) {
-    frame = undefined;
-    if (motion.matches || !active.size || lost) return;
-    if (!renderer) {
-      if (!startRenderer()) { lost = true; return; }
-      scene.add(mesh);
+
+  return (node, frame) => {
+    if (unavailable || !node.clientWidth || !node.clientHeight) return;
+    if (!renderer && !prepare()) { unavailable = true; return; }
+    if (!state.has(node)) {
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d');
+      if (!context) return;
+      state.set(node, {canvas, context, material: makeMaterial(fields[node.dataset.field])});
+      node.append(canvas);
     }
-    if (now - last > 32) {
-      last = now;
-      for (const node of active) {
-        const entry = state.get(node);
-        if (!entry) continue;
-        const {canvas, ctx, material, pointer} = entry;
-        const w = node.clientWidth, h = node.clientHeight;
-        if (w < 1 || h < 1) continue;
-        const scale = Math.min(.57, 640 / w, 370 / h);
-        const width = Math.max(1, Math.round(w * scale)), height = Math.max(1, Math.round(h * scale));
-        if (canvas.width !== width || canvas.height !== height) {
-          canvas.width = width;
-          canvas.height = height;
-        }
-        if (renderer.domElement.width !== width || renderer.domElement.height !== height) renderer.setSize(width, height, false);
-        const uniforms = material.uniforms;
-        uniforms.resolution.value.set(width, height);
-        uniforms.time.value = now / 1000;
-        uniforms.pointer.value.set(pointer.x, pointer.y);
-        if (node.dataset.shader === 'liquid') uniforms.u_mouse.value.set(pointer.x - .5, pointer.y - .5);
-        else uniforms.u_mouse.value.set(pointer.x * width, pointer.y * height);
-        if (node.dataset.shader === 'bell') {
-          const elapsed = now - signalTime;
-          uniforms.u_strike.value = elapsed >= 0 && elapsed < 1260 ? (elapsed % 420) / 420 : 1;
-        }
-        mesh.material = material;
-        renderer.render(scene, camera);
-        ctx.clearRect(0, 0, width, height);
-        ctx.drawImage(renderer.domElement, 0, 0);
-      }
+    const {canvas, context, material} = state.get(node);
+    const w = node.clientWidth, h = node.clientHeight;
+    const scale = Math.min(.54, 640 / w, 360 / h);
+    const width = Math.max(1, Math.round(w * scale)), height = Math.max(1, Math.round(h * scale));
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
     }
-    frame = requestAnimationFrame(render);
-  }
-  function schedule() {
-    if (frame === undefined && active.size && !motion.matches && !lost) frame = requestAnimationFrame(render);
-  }
-  const visibility = new IntersectionObserver(entries => {
-    for (const {target, isIntersecting} of entries) {
-      if (!isIntersecting) { active.delete(target); continue; }
-      if (!state.has(target)) {
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-        if (!ctx) continue;
-        state.set(target, {canvas, ctx, material: makeMaterial(fields[target.dataset.shader]), pointer: {x: .5, y: .5}});
-        target.append(canvas);
-      }
-      active.add(target);
-    }
-    schedule();
-  }, {threshold: .04});
-  for (const field of fieldsOnPage) {
-    visibility.observe(field);
-    field.parentElement.addEventListener('pointermove', event => {
-      const entry = state.get(field);
-      if (!entry || event.pointerType !== 'mouse') return;
-      const rect = field.getBoundingClientRect();
-      entry.pointer.x = THREE.MathUtils.clamp((event.clientX - rect.left) / rect.width, 0, 1);
-      entry.pointer.y = THREE.MathUtils.clamp(1 - (event.clientY - rect.top) / rect.height, 0, 1);
-    });
-  }
-  motion.addEventListener('change', () => {
-    if (!motion.matches) schedule();
-  });
-  return {
-    ring() { signalTime = performance.now() + 80; schedule(); },
-    quiet() { signalTime = -Infinity; },
+    if (renderer.domElement.width !== width || renderer.domElement.height !== height) renderer.setSize(width, height, false);
+    const uniforms = material.uniforms;
+    uniforms.resolution.value.set(width, height);
+    uniforms.time.value = frame * 7;
+    uniforms.pointer.value.set(.32 + frame * .34, .5);
+    if (node.dataset.field === 'liquid') uniforms.u_mouse.value.set(-.2 + frame * .4, .05);
+    else uniforms.u_mouse.value.set(width * (.39 + frame * .22), height * .53);
+    if (node.dataset.field === 'bell') uniforms.u_strike.value = frame;
+    mesh.material = material;
+    renderer.render(scene, camera);
+    context.clearRect(0, 0, width, height);
+    context.drawImage(renderer.domElement, 0, 0);
   };
 }

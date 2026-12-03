@@ -17,6 +17,7 @@ const bundle = await build({
   bundle: true,
   format: 'iife',
   minify: true,
+  define: {'process.env.NODE_ENV': '"production"'},
   target: ['chrome105', 'safari16', 'firefox108'],
   write: false,
   outdir: 'dist',
@@ -35,7 +36,7 @@ const onlineHTML = sourceHTML.replace('</head>', `<link rel="stylesheet" href=".
   .replace(entry, `<script defer src="./assets/${jsFile}"></script>`);
 
 let offlineHTML = sourceHTML;
-const images = (await readdir(assets)).filter(file => file.endsWith('.webp'));
+const images = (await readdir(assets)).filter(file => file.endsWith('.webp') && sourceHTML.includes(`./assets/${file}`));
 for (const file of images) {
   const asset = await readFile(new URL(file, assets));
   offlineHTML = offlineHTML.replaceAll(`./assets/${file}`, `data:image/webp;base64,${asset.toString('base64')}`);
@@ -49,6 +50,9 @@ const licenses = (await Promise.all([
   ['Anime.js', 'node_modules/animejs/LICENSE.md'],
   ['Three.js', 'node_modules/three/LICENSE'],
   ['ThreeUI Community', 'src/threeui/LICENSE'],
+  ['React', 'node_modules/react/LICENSE'],
+  ['React DOM', 'node_modules/react-dom/LICENSE'],
+  ['Remotion and Remotion Player', 'src/REMOTION-LICENSE.md'],
 ].map(async ([name, path]) => `${name}\n${await readFile(new URL(path, project), 'utf8')}`))).join('\n\n');
 
 const oldBundles = (await readdir(outputAssets))
