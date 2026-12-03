@@ -1,7 +1,17 @@
 import * as THREE from 'three';
+import {createJourneyLayers} from './journey-layers.js';
 
 const scale = 34;
 const horizon = 0x0a171b;
+// The shoreline bends around the caldera, climbs to the freight works, then drops back to the water.
+const shoreline = [
+  [0,5.8], [-12,1.0], [7,1.7], [12,7.0], [-9,5.4], [-16,-.1], [3,-.4],
+  [13,5.5], [5,10.2], [-13,6.4], [-3,1.2], [12,3.4], [1,9.1], [-10,11.7],
+];
+const tracking = [
+  [1.4,.2], [-2.1,-.8], [2.7,.9], [-2.4,1.4], [2.6,-1.1], [-2.8,-.9], [2.1,1.3],
+  [-2.6,1.9], [2.7,.8], [-2.8,-1.3], [2.4,-.4], [-2.2,.9], [1.9,1.45],
+];
 const vector = (x, y, z) => new THREE.Vector3(x, y, z);
 const clamp = value => Math.min(1, Math.max(0, value));
 function ease(from, to, value) {
@@ -291,12 +301,8 @@ export function createSpatialJourney(canvas, stages, invalidate, onLoss) {
   scene.fog = new THREE.FogExp2(horizon,.029);
   const camera = new THREE.PerspectiveCamera(51,1,.12,162);
   const steps=stages.length;
-  const points=Array.from({length:steps+1},(_,index)=>vector(
-    Math.sin(index*.69)*5.6,
-    5.4 - index*1.21 + Math.sin(index*.72)*.62,
-    5-index*scale,
-  ));
-  const route = new THREE.CatmullRomCurve3(points,false,'catmullrom',.43);
+  const points=shoreline.map(([x,y], index) => vector(x, y, 5 - index * scale));
+  const route = new THREE.CatmullRomCurve3(points,false,'catmullrom',.49);
   const fill = new THREE.HemisphereLight('#c7dfdf','#2d3227',2.02);
   scene.add(fill);
   const sky = new THREE.DirectionalLight('#a0c8d0', 1.36);
@@ -323,10 +329,11 @@ export function createSpatialJourney(canvas, stages, invalidate, onLoss) {
   geometry.arch=Array.from({length:17},(_,index)=>archBlock(geometry.radius,geometry.rise,geometry.shoulder,index/17*Math.PI+.004,(index+1)/17*Math.PI-.004));
   const sprite=lampTexture();
   const gates=stages.map((_,index)=>makeGate(scene,route,stages,index,stone,geometry,sprite));
+  const updateLayers = createJourneyLayers(gates, stages);
   const motes=makeDebris(scene,route);
   const point=vector(0,0,0), aim=vector(0,0,0);
   let previousWidth=0, previousHeight=0, unavailable=false;
-  canvas.addEventListener('webglcontextlost',()=>{ unavailable=true; onLoss(); },{once:true});
+  canvas.addEventListener('webglcontextlost',event=>{ event.preventDefault(); unavailable=true; onLoss(); },{once:true});
 
   return (position, viewportWidth, viewportHeight) => {
     if (unavailable || viewportHeight < 1 || viewportWidth < 1) return;
@@ -342,12 +349,20 @@ export function createSpatialJourney(canvas, stages, invalidate, onLoss) {
     }
     const progress=clamp(position/steps);
     const index=Math.min(steps-1,Math.floor(position));
+    const phase=position-index;
     route.getPoint(progress,point);
-    route.getPoint(Math.min(progress+.035,1),aim);
-    if (position===0) aim.x+=1.1;
-    aim.y+=.8;
+    route.getPoint(Math.min(progress+.029,1),aim);
+    const [truck, crane] = tracking[index];
+    const bend = Math.sin(phase * Math.PI) ** 2;
+    const width = shape < .83 ? .58 : 1;
+    point.x += truck * bend * width;
+    point.y += crane * bend;
+    aim.x += (truck * .47 * Math.sin(phase * Math.PI * 2) + (position < .75 ? 1.1 * (1 - position / .75) : 0)) * width;
+    aim.y += .83 + crane * .3 * bend;
     camera.position.copy(point);
     camera.lookAt(aim);
+    camera.rotateZ(truck * bend * .013);
+    canvas.dataset.camera = camera.position.toArray().map(value => value.toFixed(3)).join(',');
     const gateAhead = gates[Math.min(index + (position%1 > .68 ? 1 : 0),steps-1)];
     copper.position.set(point.x-3,point.y+1.4,Math.min(point.z-7,gateAhead.group.position.z+6));
     water.material.uniforms.time.value=position*1.72;
@@ -379,6 +394,7 @@ export function createSpatialJourney(canvas, stages, invalidate, onLoss) {
         plane.material.opacity=open*blend;
       }
     }
+    updateLayers(position, point);
     renderer.render(scene,camera);
   };
 }

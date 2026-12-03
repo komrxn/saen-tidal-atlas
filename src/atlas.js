@@ -28,7 +28,7 @@ function chapterLink(id, label, className) {
   return link;
 }
 
-export function initAtlas(getChapter) {
+export function initAtlas(getChapter, playEffect, focusChapter) {
   const dialog = $('saen-atlas');
   const tabs = [...dialog.querySelectorAll('[data-atlas-tab]')];
   const board = $('tree-board');
@@ -84,7 +84,10 @@ export function initAtlas(getChapter) {
         control.style.setProperty('--lane', branch.tint);
         control.dataset.milestone = entry.id;
         control.append(element('span', '', entry.date), element('strong', '', entry.title));
-        control.addEventListener('click', () => inspect(entry.id));
+        control.addEventListener('click', () => {
+          inspect(entry.id);
+          playEffect('node');
+        });
         treeButtons.set(entry.id, control);
         slot.append(control);
       }
@@ -285,6 +288,7 @@ export function initAtlas(getChapter) {
     preset.addEventListener('click', () => {
       height.value = preset.dataset.water;
       paintLab();
+      playEffect('tide');
     });
   }
   let drag;
@@ -331,28 +335,30 @@ export function initAtlas(getChapter) {
     });
   }
 
-  for (const trigger of entryButtons) {
-    trigger.hidden = false;
-    trigger.addEventListener('click', () => {
-      returnFocus = trigger;
-      const current = getChapter();
-      const request = trigger.dataset.panel;
-      if (request === 'tree') {
-        const suggested = nodeById.get(trigger.dataset.node);
-        const entry = suggested ?? nodes.find(node => node.chapter === current);
-        setLens(suggested?.chapter ?? current);
-        inspect(entry?.id ?? inspected);
-      }
-      if (request === 'decisions') showCase(decisions.find(entry => entry.id === trigger.dataset.case) ?? activeCase);
-      if (request === 'world') showRegion(regions.find(region => region.id === trigger.dataset.region) ?? activeRegion);
-      activate(request);
-      dialog.showModal();
-      document.documentElement.classList.add('atlas-lock');
-      dialog.scrollTop = 0;
-      tabs.find(control => control.dataset.atlasTab === request).focus({preventScroll:true});
-      if (request === 'tree') requestAnimationFrame(() => revealNode(inspected));
-    });
-  }
+  for (const trigger of entryButtons) trigger.hidden = false;
+  document.addEventListener('click', event => {
+    const trigger = event.target.closest('[data-panel]');
+    const request = trigger?.dataset.panel;
+    const tab = tabs.find(control => control.dataset.atlasTab === request);
+    if (!tab || dialog.open) return;
+    returnFocus = trigger;
+    const current = getChapter();
+    if (request === 'tree') {
+      const suggested = nodeById.get(trigger.dataset.node);
+      const entry = suggested ?? nodes.find(node => node.chapter === current);
+      setLens(chapterById.has(current) ? current : suggested?.chapter ?? 'all');
+      inspect(entry?.id ?? inspected);
+    }
+    if (request === 'decisions') showCase(decisions.find(entry => entry.id === trigger.dataset.case) ?? activeCase);
+    if (request === 'world') showRegion(regions.find(region => region.id === trigger.dataset.region) ?? activeRegion);
+    activate(request);
+    dialog.showModal();
+    document.documentElement.classList.add('atlas-lock');
+    dialog.scrollTop = 0;
+    tab.focus({preventScroll:true});
+    playEffect(trigger.dataset.node ? 'node' : 'open');
+    if (request === 'tree') requestAnimationFrame(() => revealNode(inspected));
+  });
 
   dialog.querySelector('[data-atlas-close]').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', event => {
@@ -364,16 +370,13 @@ export function initAtlas(getChapter) {
   });
   dialog.addEventListener('close', () => {
     document.documentElement.classList.remove('atlas-lock');
+    playEffect('close');
     if (jumpTarget) {
       const id = jumpTarget.slice(1);
       const stage = $(id);
-      const heading = stage.querySelector('h2');
       window.location.hash = id;
       stage.scrollIntoView({block:'start'});
-      if (heading) {
-        heading.tabIndex = -1;
-        heading.focus({preventScroll:true});
-      }
+      focusChapter(id);
       jumpTarget = undefined;
     } else if (returnFocus) {
       returnFocus.focus({preventScroll:true});

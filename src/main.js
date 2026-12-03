@@ -7,6 +7,8 @@ import {mountCalderaShot} from './terrain.js';
 import {initAtlas} from './atlas.js';
 import './spatial.css';
 import {createSpatialJourney} from './spatial-journey.js';
+import {initProgression} from './progression.js';
+import {initSound} from './sound.js';
 
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const current = document.querySelector('#current-era');
@@ -29,6 +31,23 @@ const stages = [...document.querySelectorAll('.shot')].map(node => ({
   move: null,
   last: -1,
 }));
+const projection = document.querySelector('#story-projection');
+const story = stages.map(({node, frame, captions}) => {
+  const layer = document.createElement('div');
+  layer.className = 'projected-chapter';
+  layer.dataset.chapter = node.id;
+  layer.hidden = true;
+  projection.append(layer);
+  const pieces = [...frame.querySelectorAll('.composition, .intro-footer, .scene-actions')]
+    .map(piece => {
+      const anchor = document.createComment('story');
+      piece.before(anchor);
+      return {piece, anchor};
+    });
+  return {layer, pieces, captions};
+});
+const development = initProgression(document.querySelector('#film-progression'));
+const sound = initSound(document.querySelector('#sound-toggle'));
 
 const directions = {
   home: [25, -32, .24],
@@ -105,24 +124,9 @@ function drawShot(stage, p, width) {
   stage.plate.style.transform = `translate3d(${x * push * drift}px,${y * push * drift}px,0) scale(${1.025 + push * zoom})`;
   stage.node.dataset.frame = (p * 1000).toFixed(0);
 
-  if (stage.captions.length > 1) {
-    const out = easeBetween(fade, .39, .51);
-    const incoming = easeBetween(fade, .5, .65);
-    copyFrame(stage.captions[0], 1 - out, -23 * out);
-    copyFrame(stage.captions[1], incoming, 34 * (1 - incoming));
-  } else {
-    const entry = id === 'home' ? 1 : easeBetween(fade, 0, .17);
-    const out = id === 'home' ? easeBetween(fade, .65, 1) : 0;
-    copyFrame(stage.captions[0], (id === 'home' ? 1 : .76 + entry * .24) * (1 - out * .87), 25 * (1 - entry) - 46 * out);
-  }
   if (stage.after) {
-    const line = easeBetween(fade, .34, .55);
-    copyFrame(stage.after, line, 17 * (1 - line));
-  }
-  if (id === 'home') {
-    const opacity = (1 - easeBetween(fade, .35, .88) * .76).toFixed(3);
-    if (spatialActive) introFooter.style.setProperty('--intro-alpha',opacity);
-    else introFooter.style.opacity = opacity;
+    const line = .85 + .15 * easeBetween(fade, .34, .55);
+    copyFrame(stage.after, line, 7 * (1 - line));
   }
   if (stage.map) {
     const exit = easeBetween(fade, .32, .62);
@@ -171,6 +175,46 @@ function drawShot(stage, p, width) {
   }
 }
 
+let visibleBeat = -1;
+let projectedIndex = -1;
+let pendingFocus;
+function showStory(index, phase) {
+  if (index !== projectedIndex) {
+    const focused = document.activeElement;
+    if (story[projectedIndex]?.layer.contains(focused)) {
+      document.querySelector('.film-nav [data-panel="chapters"]').focus({preventScroll: true});
+    }
+    if (projectedIndex >= 0) story[projectedIndex].layer.hidden = true;
+    story[index].layer.hidden = false;
+    projectedIndex = index;
+    visibleBeat = -1;
+  }
+  const {layer, captions} = story[index];
+  const beat = captions.length > 1 && phase >= .51 ? 1 : 0;
+  if (beat === visibleBeat) return;
+  if (captions[visibleBeat]?.contains(document.activeElement)) {
+    document.querySelector('.film-nav [data-panel="chapters"]').focus({preventScroll: true});
+  }
+  captions.forEach((caption, i) => { caption.hidden = i !== beat; });
+  layer.dataset.beat = beat + 1;
+  visibleBeat = beat;
+}
+
+function focusChapter(id) {
+  pendingFocus = id;
+  requestFrame();
+}
+
+function applyChapterFocus(index) {
+  const stage = stages[index];
+  if (stage.node.id !== pendingFocus) return;
+  const caption = motion.matches ? stage.captions[0] : stage.captions[visibleBeat];
+  const heading = caption.querySelector('h1, h2, h3');
+  heading.tabIndex = -1;
+  heading.focus({preventScroll:true});
+  pendingFocus = undefined;
+}
+
 function refresh() {
   scheduled = false;
   const height = window.innerHeight, width = window.innerWidth;
@@ -181,14 +225,24 @@ function refresh() {
   const range = document.documentElement.scrollHeight - height;
   progress.style.transform = `scaleX(${range > 0 ? clamp(window.scrollY / range) : 0})`;
 
-  const index = rects.findIndex(rect => rect.top <= height * .53 && rect.bottom > height * .53);
+  const guide = height * .42;
+  const inView = rects.findIndex(rect => rect.top <= guide && rect.bottom > guide);
+  const index = inView < 0 ? stages.length - 1 : inView;
   if (index >= 0 && index !== activeIndex) {
     activeIndex = index;
     const title = stages[index].node.dataset.era;
     current.textContent = index ? title : 'A place on the high stair';
     position.textContent = index ? `${String(index).padStart(2, '0')} / ${String(stages.length - 1).padStart(2, '0')}` : 'PROLOGUE';
+    development.setChapter(stages[index].node.id);
+    sound.setChapter(stages[index].node.id);
   }
+  const activeFrame = stages[index].frame;
+  const chapterPhase = clamp(-rects[index].top / Math.max(rects[index].height - activeFrame.clientHeight, 1));
+  development.setTravel(chapterPhase);
+  if (!motion.matches) showStory(index, chapterPhase);
+  applyChapterFocus(index);
   if (motion.matches) return;
+  projection.classList.toggle('over-footer', rects.at(-1).bottom < height - 18);
   if (spatialActive) {
     const preceding = rects.findLastIndex(rect => rect.top <= 0);
     const sceneIndex = Math.max(0, preceding);
@@ -207,8 +261,8 @@ function refresh() {
     const span = Math.max(sectionHeight - stage.frame.clientHeight, 1);
     const p = clamp(-top / span);
     if (spatialActive) {
-      const arriving = 1 - easeBetween(0, height * .34, Math.max(top,0));
-      const departing = 1 - easeBetween(0, height * .27, Math.max(-top - span,0));
+      const arriving = 1 - easeBetween(Math.max(top,0), 0, height * .34);
+      const departing = 1 - easeBetween(Math.max(-top - span,0), 0, height * .27);
       stage.frame.style.setProperty('--chapter-presence',(arriving * departing).toFixed(4));
     }
     if (Math.abs(p - stage.last) < .0001 && !changedSize) continue;
@@ -237,6 +291,16 @@ function setMode() {
   spatialActive = Boolean(journey) && !motion.matches;
   document.documentElement.classList.toggle('spatial-active', spatialActive);
   journeyCanvas.hidden = !spatialActive;
+  projection.hidden = motion.matches;
+  projectedIndex = visibleBeat = -1;
+  for (const {layer, pieces, captions} of story) {
+    layer.hidden = true;
+    for (const {piece, anchor} of pieces) {
+      if (motion.matches) anchor.after(piece);
+      else layer.append(piece);
+    }
+    for (const caption of captions) caption.hidden = false;
+  }
   lastJourney = -1;
   for (const stage of stages) {
     stage.last = -1;
@@ -256,6 +320,10 @@ function setMode() {
 window.addEventListener('scroll', requestFrame, {passive: true});
 window.addEventListener('resize', requestFrame, {passive: true});
 window.addEventListener('pageshow', requestFrame);
+window.addEventListener('hashchange', () => {
+  const id = window.location.hash.slice(1);
+  if (stages.some(stage => stage.node.id === id)) focusChapter(id);
+});
 motion.addEventListener('change', setMode);
-initAtlas(() => stages[activeIndex]?.node.id ?? 'home');
+initAtlas(() => stages[activeIndex]?.node.id ?? 'home', sound.effect, focusChapter);
 setMode();

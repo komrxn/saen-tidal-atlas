@@ -112,10 +112,7 @@
   .spatial-active .journey-scrim { background:linear-gradient(0deg,#081619ec,#08161988 24%,transparent 66%); }
 }
 
-.spatial-active .composition,
-.spatial-active .scene-actions,
 .spatial-active .shot-location { opacity: var(--chapter-presence, 1); }
-.spatial-active .intro-footer { opacity: calc(var(--chapter-presence, 1) * var(--intro-alpha, 1)); }
 .spatial-active .map-space {
   background: transparent;
   opacity: calc(var(--chapter-presence, 1) * var(--map-alpha, 0));
@@ -124,4 +121,80 @@
 .spatial-active .map-space::before { opacity: .36; }
 .spatial-active .map-locator {
   background: radial-gradient(ellipse at 52% 53%,#122724cc,#0d2022a3 48%,transparent 73%);
+}
+
+#story-projection {
+  position: fixed;
+  z-index: 5;
+  inset: auto auto clamp(20px, 5.5svh, 72px) var(--edge);
+  width: min(49vw, 680px);
+  pointer-events: none;
+}
+#story-projection [hidden] { display: none; }
+#story-projection.over-footer { bottom: clamp(95px, 15svh, 148px); }
+.projected-chapter { position: relative; }
+.projected-chapter::before {
+  content: "";
+  position: absolute;
+  inset: -44px -55px -32px calc(-1 * var(--edge));
+  background: radial-gradient(ellipse at 32% 73%, #081719f2 0%, #081719c4 27%, #0817195e 56%, transparent 76%);
+}
+#story-projection .composition { width: 100%; display: block; padding: 0; }
+#story-projection .caption { max-width: 100%; will-change: auto; }
+#story-projection .caption h2, #story-projection .caption h3 {
+  font-size: clamp(3rem, 6.25vw, 7.1rem);
+  text-wrap: balance;
+}
+#story-projection .caption p:not(.period) { text-shadow: 0 1px 5px #071113, 0 3px 15px #071113; }
+#story-projection .intro-footer, #story-projection .scene-actions {
+  position: relative;
+  inset: auto;
+  margin-top: clamp(16px, 3svh, 30px);
+  padding: 0;
+  width: max-content;
+  max-width: 100%;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#story-projection .intro-footer { border-top: 0; }
+#story-projection .intro-footer .intro-index { display: none; }
+#story-projection :is(.intro-footer, .scene-actions) :is(button, a) { pointer-events: auto; }
+#story-projection .scene-actions button { min-height: 40px; }
+#sound-toggle { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+#sound-toggle[aria-pressed=true] { border-color: #afc5ab; color: #e0ebd5; }
+#sound-toggle[aria-pressed=true] .sound-slash { visibility: hidden; }
+#sound-toggle:disabled { opacity: .6; cursor: default; }
+@media (max-width: 900px) {
+  #story-projection { width: min(58vw, 520px); }
+}
+@media (max-width: 600px) {
+  #story-projection { width: calc(100% - 2 * var(--edge)); bottom: 24px; }
+  .projected-chapter::before {
+    inset: -34px calc(-1 * var(--edge)) -27px;
+    background: linear-gradient(0deg,#081619f2,#081619dc 45%,#081619a2 81%,transparent);
+  }
+  #story-projection .caption h2, #story-projection .caption h3 { font-size: clamp(2.55rem, 11.4vw, 4.25rem); }
+  #story-projection .intro-footer, #story-projection .scene-actions { margin-top: 10px; }
+  #story-projection .intro-footer .begin { min-height: 40px; }
+  .film-nav #sound-toggle { min-width: 40px; justify-content: center; }
+  .film-nav #sound-toggle .sound-label { display: none; }
+}
+@media (max-height: 650px) {
+  #story-projection .caption h2, #story-projection .caption h3 { font-size: clamp(2.2rem, 5.2vw, 4.2rem); }
+  #story-projection .caption h1 { font-size: clamp(4.2rem, 13vw, 9rem); }
+  #story-projection .caption p:not(.period) { font-size: .94rem; margin-top: 9px; }
+  #story-projection .period { margin-bottom: 7px; }
+  #story-projection .intro-footer, #story-projection .scene-actions { margin-top: 8px; }
+}
+@media (min-width: 510px) and (max-width: 900px) and (max-height: 575px) and (orientation: landscape) {
+  #story-projection { width: 49vw; bottom: 18px; }
+  #story-projection.over-footer { bottom: 104px; }
+}
+@media (min-width: 510px) and (max-height: 380px) and (orientation: landscape) {
+  #story-projection { bottom: 12px; }
+  #story-projection.over-footer { bottom: 80px; }
+  #story-projection .caption h2, #story-projection .caption h3 { font-size: clamp(1.9rem, 5.1vw, 3.8rem); }
+  #story-projection .caption p:not(.period) { font-size: .84rem; line-height: 1.4; margin-top: 6px; }
+  #story-projection .scene-actions button { min-height: 34px; }
 }
