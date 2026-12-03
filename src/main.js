@@ -9,6 +9,7 @@ import './spatial.css';
 import {createSpatialJourney} from './spatial-journey.js';
 import {initProgression} from './progression.js';
 import {initSound} from './sound.js';
+import {createPaletteSampler, cssPaletteColor} from './film-palette.js';
 
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const current = document.querySelector('#current-era');
@@ -24,7 +25,6 @@ const stages = [...document.querySelectorAll('.shot')].map(node => ({
   art: node.querySelector('.stair-glyph, .trade-route, .engraving'),
   traces: [...node.querySelectorAll('.step-draw, .trade-trace, .sound-trace')],
   captions: [...node.querySelectorAll('[data-beat]')],
-  after: node.querySelector('.beat-after'),
   shader: node.querySelector('[data-field]'),
   location: node.querySelector('.shot-location'),
   sample: {push: 0, fade: 0},
@@ -48,6 +48,8 @@ const story = stages.map(({node, frame, captions}) => {
 });
 const development = initProgression(document.querySelector('#film-progression'));
 const sound = initSound(document.querySelector('#sound-toggle'));
+const samplePalette = createPaletteSampler(stages.map(stage => stage.node.id));
+const rootStyle = document.documentElement.style;
 
 const directions = {
   home: [25, -32, .24],
@@ -91,6 +93,7 @@ let lastWidth = 0;
 let journey;
 let spatialActive = false;
 let lastJourney = -1;
+let lastPalette;
 let reloadJourney = false;
 
 const clamp = value => Math.max(0, Math.min(value, 1));
@@ -124,18 +127,14 @@ function drawShot(stage, p, width) {
   stage.plate.style.transform = `translate3d(${x * push * drift}px,${y * push * drift}px,0) scale(${1.025 + push * zoom})`;
   stage.node.dataset.frame = (p * 1000).toFixed(0);
 
-  if (stage.after) {
-    const line = .85 + .15 * easeBetween(fade, .34, .55);
-    copyFrame(stage.after, line, 7 * (1 - line));
-  }
   if (stage.map) {
-    const exit = easeBetween(fade, .32, .62);
+    const exit = easeBetween(fade, .59, .84);
     if (spatialActive) stage.map.style.setProperty('--map-alpha',(1 - exit).toFixed(3));
     else stage.map.style.opacity = (1 - exit).toFixed(3);
     stage.plate.style.opacity = exit.toFixed(3);
     if (stage.location) stage.location.style.opacity = exit.toFixed(3);
     mapFrame ??= mountTalrenMap(document.querySelector('#map-composition'));
-    mapFrame(clamp(fade / .62));
+    mapFrame(clamp(fade / .68));
   }
   if (stage.secondary) {
     const dissolve = easeBetween(fade, .37, .68);
@@ -190,7 +189,8 @@ function showStory(index, phase) {
     visibleBeat = -1;
   }
   const {layer, captions} = story[index];
-  const beat = captions.length > 1 && phase >= .51 ? 1 : 0;
+  const cut = stages[index].map ? .63 : .51;
+  const beat = captions.length > 1 && phase >= cut ? 1 : 0;
   if (beat === visibleBeat) return;
   if (captions[visibleBeat]?.contains(document.activeElement)) {
     document.querySelector('.film-nav [data-panel="chapters"]').focus({preventScroll: true});
@@ -238,21 +238,27 @@ function refresh() {
   }
   const activeFrame = stages[index].frame;
   const chapterPhase = clamp(-rects[index].top / Math.max(rects[index].height - activeFrame.clientHeight, 1));
-  development.setTravel(chapterPhase);
   if (!motion.matches) showStory(index, chapterPhase);
   applyChapterFocus(index);
+  const sceneIndex = Math.max(0, rects.findLastIndex(rect => rect.top <= 0));
+  const rect = rects[sceneIndex];
+  const cameraTravel = Math.min(stages.length - .46, sceneIndex + clamp(-rect.top / Math.max(rect.height, 1)));
+  const palettePosition = motion.matches ? index + .5 : cameraTravel;
+  const palette = samplePalette(palettePosition);
+  const {from, to, amount} = palette;
+  if (from !== lastPalette?.from || amount !== lastPalette?.amount) {
+    rootStyle.setProperty('--film-accent', cssPaletteColor(from.accent, to.accent, amount));
+    rootStyle.setProperty('--film-grade', cssPaletteColor(from.light, to.light, amount));
+    lastPalette = palette;
+  }
   if (motion.matches) return;
   projection.classList.toggle('over-footer', rects.at(-1).bottom < height - 18);
   if (spatialActive) {
-    const preceding = rects.findLastIndex(rect => rect.top <= 0);
-    const sceneIndex = Math.max(0, preceding);
-    const rect = rects[sceneIndex];
-    const cameraTravel = Math.min(stages.length - .46, sceneIndex + clamp(-rect.top / Math.max(rect.height,1)));
     if (Math.abs(cameraTravel - lastJourney) > .0001 || changedSize || reloadJourney) {
       lastJourney = cameraTravel;
       reloadJourney = false;
       journeyCanvas.dataset.travel = cameraTravel.toFixed(4);
-      journey(cameraTravel, width, height);
+      journey(cameraTravel, width, height, palette);
     }
   }
   for (const [i, stage] of stages.entries()) {
@@ -306,7 +312,7 @@ function setMode() {
     stage.last = -1;
     if (!motion.matches) continue;
     stage.frame.style.removeProperty('--cut');
-    for (const node of [stage.plate, stage.secondary, stage.map, stage.art, stage.shader, stage.after, stage.location, ...stage.captions]) {
+    for (const node of [stage.plate, stage.secondary, stage.map, stage.art, stage.shader, stage.location, ...stage.captions]) {
       node?.removeAttribute('style');
     }
   }

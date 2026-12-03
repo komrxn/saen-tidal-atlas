@@ -19,8 +19,16 @@
   height: 70px; background: linear-gradient(#0a1416e8,#0a141667 83%,transparent);
   border-color: #d8d4bb23;
 }
-.spatial-active .film-progress i { background: #b79361; }
-.spatial-active .brand-mark { border-color: #d4bf94bd; }
+.film-progress i { background: var(--film-accent, #b79361); }
+.spatial-active .brand-mark { border-color: color-mix(in srgb, var(--film-accent, #d4bf94) 75%, transparent); }
+.film-active .caption .period { color: var(--film-accent, var(--gold)); }
+.film-active:not(.spatial-active) .shot-shade::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 71% 35%, color-mix(in srgb, var(--film-grade, #a4bdbe) 17%, transparent), transparent 76%);
+  mix-blend-mode: screen;
+}
 .spatial-active .brand-collection { display: inline; margin-left: 2px; letter-spacing: .04em; color: #d4c8af; text-transform: none; font-weight: 500; }
 .spatial-active .film-era, .spatial-active .film-position { color: #e6dcc4; }
 .spatial-active .film-nav button { border-radius: 0; background: #1020219e; border-color: #c5a47071; }
@@ -121,6 +129,21 @@
 .spatial-active .map-space::before { opacity: .36; }
 .spatial-active .map-locator {
   background: radial-gradient(ellipse at 52% 53%,#122724cc,#0d2022a3 48%,transparent 73%);
+}
+.film-active .shot-origins .map-locator { right: max(2.8vw, 14px); }
+@media (max-width: 600px) {
+  .film-active .shot-origins .map-locator {
+    top: max(143px, 18svh);
+    right: 10px;
+    width: calc(100% - 20px);
+  }
+}
+@media (max-height: 575px) and (orientation: landscape) {
+  .film-active .shot-origins .map-locator {
+    width: min(56vw, 93svh);
+    top: 56%;
+    transform: translateY(-48%);
+  }
 }
 
 #story-projection {

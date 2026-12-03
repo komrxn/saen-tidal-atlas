@@ -130,7 +130,7 @@ function surfaceBetween(route, span, offset, pieces) {
 function createWater() {
   return new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
-    uniforms:{time:{value:0}, night:{value:new THREE.Color(horizon)}},
+    uniforms:{time:{value:0}, night:{value:new THREE.Color(horizon)}, tint:{value:new THREE.Color(0xffffff)}},
     vertexShader:`
       varying vec3 place;
       varying float distanceFromEye;
@@ -144,6 +144,7 @@ function createWater() {
     fragmentShader:`
       uniform float time;
       uniform vec3 night;
+      uniform vec3 tint;
       varying vec3 place;
       varying float distanceFromEye;
       void main() {
@@ -156,7 +157,7 @@ function createWater() {
         vec3 color = vec3(.013,.039,.049) + edge*vec3(.011,.075,.083);
         color += reflection*edge*vec3(.19,.073,.028);
         float fog = 1.0-exp(-pow(max(0.,distanceFromEye)*.036,2.0));
-        gl_FragColor = vec4(mix(color,night,fog),1.);
+        gl_FragColor = vec4(mix(color*tint,night,fog),1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }
@@ -332,10 +333,16 @@ export function createSpatialJourney(canvas, stages, invalidate, onLoss) {
   const updateLayers = createJourneyLayers(gates, stages);
   const motes=makeDebris(scene,route);
   const point=vector(0,0,0), aim=vector(0,0,0);
+  const tint = new THREE.Color();
+  const white = new THREE.Color(0xffffff);
+  const glaze = new THREE.Color();
+  function blendColor(target, from, to, amount) {
+    target.set(from).lerp(tint.set(to), amount);
+  }
   let previousWidth=0, previousHeight=0, unavailable=false;
   canvas.addEventListener('webglcontextlost',event=>{ event.preventDefault(); unavailable=true; onLoss(); },{once:true});
 
-  return (position, viewportWidth, viewportHeight) => {
+  return (position, viewportWidth, viewportHeight, palette) => {
     if (unavailable || viewportHeight < 1 || viewportWidth < 1) return;
     const shape = viewportWidth / viewportHeight;
     if (viewportWidth!==previousWidth || viewportHeight!==previousHeight) {
@@ -365,6 +372,15 @@ export function createSpatialJourney(canvas, stages, invalidate, onLoss) {
     canvas.dataset.camera = camera.position.toArray().map(value => value.toFixed(3)).join(',');
     const gateAhead = gates[Math.min(index + (position%1 > .68 ? 1 : 0),steps-1)];
     copper.position.set(point.x-3,point.y+1.4,Math.min(point.z-7,gateAhead.group.position.z+6));
+    const {from, to, amount} = palette;
+    blendColor(scene.background, from.horizon, to.horizon, amount);
+    scene.fog.color.copy(scene.background);
+    water.material.uniforms.night.value.copy(scene.background);
+    blendColor(sky.color, from.light, to.light, amount);
+    fill.color.copy(sky.color).lerp(white, .35);
+    water.material.uniforms.tint.value.copy(white).lerp(sky.color, .41);
+    glaze.copy(white).lerp(sky.color, .23);
+    blendColor(copper.color, from.lamp, to.lamp, amount);
     water.material.uniforms.time.value=position*1.72;
     motes.position.x=Math.sin(position*.6)*1.6;
     motes.position.y=Math.sin(position*.6)*.57;
@@ -389,6 +405,7 @@ export function createSpatialJourney(canvas, stages, invalidate, onLoss) {
       const local=position-i;
       for (const [n,plane] of gate.planes.entries()) {
         setWindow(gate,plane,gate.images[n],invalidate);
+        if (plane.material.map) plane.material.color.copy(glaze);
         const blend = n ? ease(.3,.63,local) : 1;
         plane.visible=distance>.7 && open*blend>.009;
         plane.material.opacity=open*blend;

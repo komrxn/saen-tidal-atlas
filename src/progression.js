@@ -24,180 +24,35 @@ const readings = {
 };
 
 const chapterIndex = new Map(chapters.map(({id}, index) => [id, index]));
-const branchById = new Map(branches.map((branch, index) => [branch.id, {...branch, y:20 + index * 29}]));
+const branchById = new Map(branches.map(branch => [branch.id, branch]));
 const nodeById = new Map(nodes.map(node => [node.id, node]));
-const chapterX = index => 15 + index * 34;
-
-const chapterRoutes = {
-  stone: ['spring', 'step'],
-  bronze: ['spring', 'harbors', 'hoists'],
-  culture: ['spring', 'step', 'common'],
-  storm: ['common', 'passage', 'vigil'],
-  science: ['common', 'witness', 'archive'],
-  threshold: ['archive', 'gauges', 'freight'],
-  machine: ['freight', 'steam', 'repair'],
-  war: ['common', 'passage', 'accord'],
-  electric: ['passage', 'accord', 'grid'],
-  network: ['accord', 'signal', 'network'],
-  today: ['signal', 'network', 'spillways'],
+const chapterMilestones = {
+  origins: 'spring',
+  stone: 'step',
+  bronze: 'hoists',
+  culture: 'common',
+  storm: 'vigil',
+  science: 'archive',
+  threshold: 'freight',
+  machine: 'steam',
+  war: 'accord',
+  electric: 'grid',
+  network: 'network',
+  today: 'spillways',
 };
 
-function svgElement(name, attributes) {
-  const element = document.createElementNS('http://www.w3.org/2000/svg', name);
-  for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
-  return element;
-}
-
-function buildRoutes(svg) {
-  const guides = svgElement('g', {class:'progression-guide', 'aria-hidden':'true'});
-  for (const {y} of branchById.values()) {
-    guides.append(svgElement('path', {d:`M 4 ${y} H 400`}));
-  }
-  for (let index = 0; index < chapters.length; index++) {
-    const x = chapterX(index);
-    guides.append(svgElement('path', {d:`M ${x} 8 V 118`}));
-  }
-  const cursor = svgElement('path', {class:'progression-route-cursor', d:'M 0 8 V 118', 'aria-hidden':'true'});
-  svg.append(guides, cursor);
-
-  const positions = new Map(nodes.map(node => {
-    const era = chapterIndex.get(node.chapter);
-    const branch = branchById.get(node.branch);
-    const neighbors = nodes.filter(item => item.chapter === node.chapter && item.branch === node.branch);
-    const offset = neighbors.indexOf(node) - (neighbors.length - 1) / 2;
-    return [node.id, {era, x:chapterX(era) + offset * 15, y:branch.y, tint:branch.tint}];
-  }));
-  const edges = [];
-  for (const node of nodes) {
-    const end = positions.get(node.id);
-    for (const prerequisite of node.needs) {
-      const start = positions.get(prerequisite);
-      const middle = (start.x + end.x) / 2;
-      const d = `M ${start.x} ${start.y} C ${middle} ${start.y} ${middle} ${end.y} ${end.x} ${end.y}`;
-      const group = svgElement('g', {class:'progression-route-edge', 'aria-hidden':'true', 'data-from':prerequisite, 'data-to':node.id, color:end.tint});
-      group.append(svgElement('path', {d}), svgElement('path', {d, class:'progression-route-draw', pathLength:'1'}));
-      svg.append(group);
-      edges.push({element:group, era:end.era});
-    }
-  }
-
-  const marks = [];
-  const ordered = [...positions].sort(([, a], [, b]) => a.x - b.x || a.y - b.y);
-  for (const [id, {era, x, y, tint}] of ordered) {
-    const title = nodeById.get(id).title;
-    const group = svgElement('g', {
-      class:'progression-route-mark', 'data-route-node':id, 'data-panel':'tree', 'data-node':id,
-      role:'button', tabindex:'-1', 'aria-label':`Inspect ${title}`, color:tint, transform:`translate(${x} ${y})`,
-    });
-    const tooltip = svgElement('title', {});
-    tooltip.textContent = title;
-    group.append(
-      tooltip,
-      svgElement('circle', {r:'10', class:'progression-route-hit'}),
-      svgElement('circle', {r:'7.5', class:'progression-route-halo'}),
-      svgElement('path', {d:'M 0 -3.8 L 3.8 0 L 0 3.8 L -3.8 0 Z', class:'progression-route-core'}),
-    );
-    svg.append(group);
-    marks.push({element:group, era});
-  }
-
-  const compact = matchMedia('(max-width: 850px)');
-  let tabStop;
-  function setTabStop(position) {
-    tabStop?.setAttribute('tabindex', '-1');
-    tabStop = position;
-    tabStop?.setAttribute('tabindex', compact.matches ? '-1' : '0');
-  }
-
-  function setGraphAccessibility() {
-    svg.setAttribute('aria-hidden', String(compact.matches));
-    setTabStop(tabStop);
-  }
-
-  svg.addEventListener('focusin', event => {
-    if (event.target.matches('.progression-route-mark')) setTabStop(event.target);
-  });
-  svg.addEventListener('keydown', event => {
-    const index = marks.findIndex(mark => mark.element === event.target);
-    if (index < 0) return;
-    const step = {ArrowLeft:-1, ArrowUp:-1, ArrowRight:1, ArrowDown:1}[event.key];
-    if (step) {
-      event.preventDefault();
-      marks[(index + step + marks.length) % marks.length].element.focus({preventScroll:true});
-    }
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      event.target.dispatchEvent(new MouseEvent('click', {bubbles:true}));
-    }
-  });
-  compact.addEventListener('change', setGraphAccessibility);
-  setGraphAccessibility();
-
-  return era => {
-    cursor.setAttribute('transform', `translate(${chapterX(era)} 0)`);
-    for (const route of [...edges, ...marks]) {
-      route.element.dataset.state = route.era === era ? 'current' : route.era < era ? 'history' : 'future';
-    }
-    if (!svg.contains(document.activeElement)) setTabStop(marks.find(mark => mark.era === era)?.element);
-  };
-}
-
-function makeRouteLink(id) {
-  const node = nodeById.get(id);
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.dataset.panel = 'tree';
-  button.dataset.node = id;
-  button.style.setProperty('--branch', branchById.get(node.branch).tint);
-  button.textContent = node.title;
-  return button;
-}
-
-function makeMilestone(node) {
-  const branch = branchById.get(node.branch);
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'progression-milestone';
-  button.dataset.panel = 'tree';
-  button.dataset.node = node.id;
-  button.style.setProperty('--branch', branch.tint);
-  button.innerHTML = '<span class="progression-milestone-mark" aria-hidden="true"></span><span class="progression-milestone-copy"><small></small><strong></strong></span><span class="progression-open" aria-hidden="true">↗</span>';
-  button.querySelector('small').textContent = branch.title;
-  button.querySelector('strong').textContent = node.title;
-  return button;
-}
-
 export function initProgression(root) {
-  root.setAttribute('aria-labelledby', 'progression-heading');
   root.innerHTML = `
-    <section class="progression-stats" aria-labelledby="progression-heading">
-      <header class="progression-overline"><h2 id="progression-heading">Saen in numbers</h2><span>0–100 index</span></header>
-      <div class="progression-stat-grid"></div>
-      <p class="progression-stat-detail" id="progression-stat-detail" hidden><strong></strong><span></span><small></small></p>
-    </section>
-    <section class="progression-routes" aria-labelledby="progression-route-heading">
-      <header class="progression-overline"><h3 id="progression-route-heading">Development routes</h3><button type="button" class="progression-tree-link" data-panel="tree">Open tree <span aria-hidden="true">↗</span></button></header>
-      <div class="progression-milestones" role="group" aria-label="Milestones of this chapter"></div>
-      <div class="progression-map">
-        <svg viewBox="0 0 404 127" class="progression-route-graph" role="group" aria-label="Development milestones. Use arrow keys to explore and Enter to inspect."></svg>
-        <div class="progression-chronology" aria-hidden="true"><span>2400 BR</span><span>Year 824</span></div>
-      </div>
-      <ul class="progression-legend" aria-label="Development branches"></ul>
-      <div class="progression-chain" role="group" aria-label="Prerequisite path" hidden></div>
-    </section>`;
+    <div class="progression-stat-grid" role="group" aria-label="Civilization indices out of 100"></div>
+    <button class="progression-milestone" type="button" data-panel="tree">
+      <span class="progression-milestone-mark" aria-hidden="true"></span>
+      <strong></strong><span class="progression-open" aria-hidden="true">↗</span>
+    </button>
+    <p class="progression-stat-detail" id="progression-stat-detail" hidden><strong></strong><span></span><small></small></p>`;
 
   const grid = root.querySelector('.progression-stat-grid');
   const detail = root.querySelector('.progression-stat-detail');
-  const milestones = root.querySelector('.progression-milestones');
-  const chain = root.querySelector('.progression-chain');
-  const markChapter = buildRoutes(root.querySelector('.progression-route-graph'));
-  const legend = root.querySelector('.progression-legend');
-  for (const branch of branches) {
-    const label = document.createElement('li');
-    label.style.setProperty('--branch', branch.tint);
-    label.textContent = branch.title;
-    legend.append(label);
-  }
+  const milestone = root.querySelector('.progression-milestone');
 
   let activeChapter;
   let selectedMetric;
@@ -230,27 +85,33 @@ export function initProgression(root) {
     return {metric, button, value:button.querySelector('strong'), delta:button.querySelector('small')};
   });
 
+  document.addEventListener('click', event => {
+    if (!selectedMetric || event.target.closest('.progression-stat, .progression-stat-detail')) return;
+    closeDetail();
+  });
+
+  function closeDetail() {
+    selectedMetric = undefined;
+    for (const {button} of controls) button.setAttribute('aria-expanded', 'false');
+    showDetail();
+  }
+
   root.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || !selectedMetric) return;
     const control = controls.find(item => item.metric === selectedMetric);
-    control.button.click();
+    closeDetail();
     control.button.focus({preventScroll:true});
   });
-
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-
-  function setTravel(phase) {
-    const travel = motion.matches ? 1 : Math.max(0, Math.min(1, phase));
-    root.style.setProperty('--route-draw', (1 - travel * .94 - .06).toFixed(3));
-    root.style.setProperty('--route-drift', `${(travel * 8).toFixed(2)}px`);
-  }
 
   function setChapter(id) {
     if (id === activeChapter) return;
     activeChapter = id;
     const era = chapterIndex.get(id);
     root.hidden = era === undefined;
-    if (root.hidden) return;
+    if (root.hidden) {
+      closeDetail();
+      return;
+    }
     const {values} = readings[id];
     const previous = era > 0 ? readings[chapters[era - 1].id].values : values;
 
@@ -264,14 +125,13 @@ export function initProgression(root) {
       button.style.setProperty('--reading', `${score}%`);
     }
 
-    milestones.replaceChildren(...nodes.filter(node => node.chapter === id).map(makeMilestone));
-    milestones.scrollLeft = 0;
-    const route = chapterRoutes[id] ?? [];
-    chain.replaceChildren(...route.map(makeRouteLink));
-    chain.hidden = route.length === 0;
-    markChapter(era);
+    const node = nodeById.get(chapterMilestones[id]);
+    milestone.dataset.node = node.id;
+    milestone.querySelector('strong').textContent = node.title;
+    milestone.setAttribute('aria-label', `Inspect ${node.title} in the development tree`);
+    milestone.style.setProperty('--branch', branchById.get(node.branch).tint);
     showDetail();
   }
 
-  return {setChapter, setTravel};
+  return {setChapter};
 }
