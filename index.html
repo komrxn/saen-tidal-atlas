@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081513">
+  <meta name="description" content="Eleven stops through Saen, a fictional civilization that built three cities inside a flooded volcano and learned to live by the tide.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Crect width=%2740%27 height=%2740%27 rx=%2720%27 fill=%27%230e201b%27/%3E%3Ccircle cx=%2720%27 cy=%2720%27 r=%2718%27 fill=%27none%27 stroke=%27%23cafa9a%27/%3E%3Cpath d=%27M11 16q9-5 18-3m-18 8q9-5 18-3m-18 8q9-5 18-3%27 stroke=%27%23cafa9a%27 fill=%27none%27/%3E%3C/svg%3E">
+  <title>SAEN — Atlas of the Tide</title>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the exhibition</a>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="Saen home">
+      <span class="sigil" aria-hidden="true"><i></i><i></i><i></i></span><span>SAEN</span>
+    </a>
+    <nav class="main-nav" aria-label="Exhibition highlights">
+      <a href="#world">The Caldera</a><a href="#life">Daily Life</a><a href="#archive">The Archive</a><a href="#choice">The Debate</a>
+    </nav>
+    <div class="top-actions">
+      <details class="chapter-menu">
+        <summary>Chapters</summary>
+        <nav aria-label="All checkpoints">
+          <a href="#home"><span>01</span> Arrival</a><a href="#world"><span>02</span> The Caldera</a><a href="#cities"><span>03</span> The Three Cities</a><a href="#life"><span>04</span> A Day by the Water</a><a href="#ecology"><span>05</span> Water, Food & Trade</a><a href="#power"><span>06</span> The Common Mark</a><a href="#history"><span>07</span> The Chronicle</a><a href="#archive"><span>08</span> Voices in Bronze</a><a href="#memory"><span>09</span> The Empty Stair</a><a href="#threshold"><span>10</span> The Eastern Barrier</a><a href="#choice"><span>11</span> The Vote</a>
+        </nav>
+      </details>
+      <button class="outline-button present-start" type="button" data-start><span data-icon="scan"></span><span>Present</span></button>
+    </div>
+  </header>
+  <nav class="scroll-rail" aria-label="Checkpoint shortcuts"></nav>
+  <main id="main">
+    <section id="home" class="scene hero" data-scene="Arrival">
+      <div class="hero-still" aria-hidden="true"><div class="hero-depth"><img src="./assets/hero.webp" alt="" width="1920" height="1081" fetchpriority="high"></div></div>
+      <div class="shader-field shader-hero" data-shader="emerald" aria-hidden="true"></div>
+      <div class="hero-scrim"></div>
+      <div class="hero-atmosphere" aria-hidden="true"><canvas id="particles"></canvas></div>
+      <div class="hero-content wrap">
+        <p class="eyebrow hero-kicker"><span></span> Atlas of the Tide</p>
+        <h1 tabindex="-1">SAEN</h1>
+        <p class="hero-copy">Three cities in a flooded volcano. Every day, the sea takes their lowest streets.</p>
+        <div class="hero-actions">
+          <a class="solid-button" href="#world"><span data-icon="waves"></span> Enter the caldera</a>
+          <button class="text-link hero-present" type="button" data-start>Start presentation</button>
+        </div>
+      </div>
+      <div class="hero-foot wrap"><span><i></i> Year 371 of the Reckoning</span><span>Tev · North Wall</span></div>
+    </section>
+
+    <section id="world" class="scene world section-pad" data-scene="The Caldera">
+      <div class="wrap">
+        <div class="section-intro">
+          <p class="eyebrow">Geography of Eir</p>
+          <h2 tabindex="-1">A city that moves <br>with the tide<span class="accent">.</span></h2>
+          <p>When the east wall of an ancient volcano collapsed, the sea flooded the crater. In the sheltered basin, the shape of the seabed amplifies the tide. A staircase can be a street at breakfast and underwater by midday.</p>
+        </div>
+        <div class="stats" aria-label="The caldera in numbers">
+          <div><strong>19 <small>km</small></strong><span>across the caldera</span></div>
+          <div><strong>6 <small>m</small></strong><span>ordinary tidal range</span></div>
+          <div><strong>42,000</strong><span>permanent residents</span></div>
+        </div>
+        <div class="model">
+          <div class="model-visual" id="caldera">
+            <div class="model-heading"><span data-icon="box"></span> Cutaway of Un Caldera</div>
+            <canvas id="terrain" aria-label="Rotatable three-dimensional model of Un Caldera"></canvas>
+            <canvas id="terrain-fallback" class="terrain-fallback" aria-label="Schematic cross-section of Un Caldera" hidden></canvas>
+            <div class="model-cities" aria-label="Cities on the model">
+              <span><i class="city-color city-tev"></i> Tev</span><span><i class="city-color city-ner"></i> Nera</span><span><i class="city-color city-vel"></i> Vel</span>
+            </div>
+            <button class="model-reset" id="reset-view" type="button" title="Reset camera" aria-label="Reset camera"><span data-icon="rotate"></span></button>
+            <span class="model-hint">Drag to orbit</span>
+          </div>
+          <div class="model-controls">
+            <div class="level-label"><label for="tide">Water level</label><output id="level" for="tide">+0.7 <small>m</small></output></div>
+            <p id="tide-state" class="tide-state">Lower passage open</p>
+            <div class="tide-graph" aria-hidden="true">
+              <svg viewBox="0 0 300 72" preserveAspectRatio="none">
+                <path d="M0 63 C50 63 94 10 150 10 S250 63 300 63" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+                <path d="M0 36.5 H300" fill="none" stroke="currentColor" opacity=".35" stroke-dasharray="3 5" vector-effect="non-scaling-stroke"/>
+                <line id="graph-cursor" x1="33.3" y1="0" x2="33.3" y2="72" stroke="#cafa9a" opacity=".65" vector-effect="non-scaling-stroke"/>
+              </svg>
+            </div>
+            <input id="tide" type="range" min="0" max="18" step=".5" value="2" aria-label="Hour of the tide cycle">
+            <div class="tide-scale"><span>0 h</span><output id="hour" for="tide">2 h</output><span>18 h</span></div>
+            <button id="tide-play" type="button" class="outline-button" aria-pressed="false"><span data-icon="play"></span><span>Run the tide</span></button>
+            <p class="model-note">The passage floods at +3 m.</p>
+          </div>
+        </div>
+        <p class="section-footnote">An 18-hour cycle leaves roughly nine hours of dry access. The model shows an ordinary tide. Storm surge can take the water higher.</p>
+      </div>
+    </section>
+
+    <section id="cities" class="scene cities section-pad" data-scene="The Three Cities">
+      <div class="wrap">
+        <div class="section-intro">
+          <h2 tabindex="-1">Three cities. <br>One basin<span class="accent">.</span></h2>
+          <p>Tev, Nera and Vel built on different shores. Each has something the others need. Select a city to see what it contributes and what it stands to lose.</p>
+        </div>
+        <div class="atlas" data-tabs>
+          <div class="atlas-map">
+            <svg viewBox="0 0 540 400" aria-hidden="true" class="atlas-outline">
+              <defs><pattern id="map-grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#91c1ab" opacity=".22"/></pattern></defs>
+              <rect width="540" height="400" fill="url(#map-grid)" />
+              <path class="map-shore" d="M475 149c-24-48-57-75-109-94-54-20-114-31-160-15-42 10-84 33-119 59-70 53-76 117-32 175 40 50 100 69 163 88 48 13 101 14 148-2 43-16 86-48 113-91l-35-20c-16 24-48 42-91 57-41 15-93 17-133 6-63-19-117-42-133-73-20-34-6-70 29-98 34-29 73-50 106-53 43-11 93 3 116 10 49 13 82 40 102 70z" />
+              <path class="map-contour" d="M461 154C400 57 234 24 106 108c-83 53-77 122-22 168 55 44 170 90 254 68 70-19 108-51 131-83M446 157C380 64 233 48 120 121c-61 41-61 104-16 139 59 43 149 81 229 62 60-14 97-47 121-70"/>
+              <path class="map-route" d="M263 89Q111 80 101 180T348 328" />
+              <path class="map-depth" d="M167 203c0-44 49-81 104-81s104 35 104 81-42 79-104 79-104-36-104-79Zm29 0c0-31 31-55 75-55s75 25 75 55-30 54-75 54-75-24-75-54Zm35 0c0-14 18-27 40-27s40 13 40 27-18 28-40 28-40-13-40-28Z"/>
+            </svg>
+            <span class="map-water" aria-hidden="true">Un Caldera</span>
+            <div role="tablist" class="map-markers" aria-label="Cities of Saen">
+              <button class="map-pin" id="tev-tab" type="button" role="tab" aria-controls="tev-panel" aria-selected="true" style="--x:49%;--y:22%;--city:#e8d295"><i></i>Tev</button>
+              <button class="map-pin" id="vel-tab" type="button" role="tab" aria-controls="vel-panel" aria-selected="false" tabindex="-1" style="--x:18.8%;--y:45%;--city:#f7ad80"><i></i>Vel</button>
+              <button class="map-pin" id="nera-tab" type="button" role="tab" aria-controls="nera-panel" aria-selected="false" tabindex="-1" style="--x:64.5%;--y:82%;--city:#6ef0cc"><i></i>Nera</button>
+            </div>
+          </div>
+          <article id="tev-panel" class="city-panel" role="tabpanel" tabindex="0" aria-labelledby="tev-tab"><div><span class="eyebrow">North Wall · 18,000 residents</span><h3>Tev</h3><p>Grain ships clear the sea gate and unload beneath Tev’s arches. The city holds the largest dry warehouses and the Hall of Measures, where the other shores check their records.</p></div><p class="city-risk"><strong>At stake</strong> A long harbour closure makes imported grain more expensive across Saen.</p></article>
+          <article id="vel-panel" class="city-panel" role="tabpanel" tabindex="0" aria-labelledby="vel-tab" hidden><div><span class="eyebrow">West Shelf · 11,000 residents</span><h3>Vel</h3><p>Vel captures rain in shared cisterns and trains the masons who maintain the high bridges. It supplies stone, skilled labour and much of the drinking water.</p></div><p class="city-risk"><strong>At stake</strong> A new freight route could consume the money and labour needed to maintain its reservoirs.</p></article>
+          <article id="nera-panel" class="city-panel" role="tabpanel" tabindex="0" aria-labelledby="nera-tab" hidden><div><span class="eyebrow">Southeast Terraces · 13,000 residents</span><h3>Nera</h3><p>Fish pens, mussel beds and shallow-draft boats keep the low market busy. In rough weather, Nera’s crews can carry goods through water too shallow for the bigger ships.</p></div><p class="city-risk"><strong>At stake</strong> The proposed diversion channel would send fast storm water past its working shore.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="life" class="scene life section-pad" data-scene="A Day by the Water">
+      <div class="wrap life-layout">
+        <figure class="life-image">
+          <div class="photo-frame"><img class="depth-image" src="./assets/market.webp" alt="Residents checking a skiff at the steps of Nera's lower market" width="1350" height="1013" loading="lazy"></div>
+          <figcaption>Nera · The lower market after the opening signal</figcaption>
+        </figure>
+        <div class="life-copy">
+          <h2 tabindex="-1">Nine hours <br>the long way<span class="accent">.</span></h2>
+          <p>At low water, traders set out folding tables on the stone quays. When the water crosses the common mark, they clear the market and take the long route over the upper bridges.</p>
+          <div class="life-details">
+            <details open><summary><span data-icon="waves"></span> Three short bells</summary><p>A watcher checks two gauges and confirms that the current is safe. Three short strikes open the passage. One long strike closes it. Shaped boards repeat the signal in poor visibility.</p></details>
+            <details><summary><span data-icon="landmark"></span> Build above +8 metres</summary><p>Homes begin around +8 m. The lower arches have slots for water to pass through. Counterweights haul cargo up, and sliding mooring loops let boats rise with the tide.</p></details>
+            <details><summary><span data-icon="lamp"></span> A household around a stair</summary><p>Neighbours maintain a shared landing, reserve water and help look after children. A person can join this household simply by moving there.</p></details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ecology" class="scene ecology section-pad" data-scene="Water, Food &amp; Trade">
+      <div class="wrap">
+        <div class="section-intro">
+          <h2 tabindex="-1">A sea of salt. <br>A city on rain<span class="accent">.</span></h2>
+          <p>A drought can hurt Saen faster than a bad fishing season. Water for drinking, food for storage and access to outside traders are treated as separate reserves.</p>
+        </div>
+        <div class="ecology-pair">
+          <figure class="ecology-cistern">
+            <div class="photo-frame"><img class="depth-image" src="./assets/cistern.webp" alt="A stone-vaulted freshwater cistern in Vel" width="1480" height="986" loading="lazy"></div>
+            <figcaption>Vel · A shared rainwater cistern</figcaption>
+          </figure>
+          <div class="ecology-notes">
+            <p><strong>Rain and a ration.</strong> Roofs funnel rain into covered cisterns. After a dry spell, the first dirty runoff is diverted. One <em>ver</em> equals ten litres and also serves as a unit of account. In a drought, creditors cannot seize the protected drinking ration.</p>
+            <p><strong>Food from both sides of the gate.</strong> Nera harvests mussel beds in strips so sections can recover. Glassweed thickens soups. Grain arrives from the northern mainland. Each city holds a food reserve for 24 local days.</p>
+            <p><strong>Work moves uphill at a cost.</strong> If a buyer needs a shipment during the high tide, a porter can deliver by the upper bridge for more. A dry warehouse earns money even while a market worker waits for the next opening.</p>
+          </div>
+          <figure class="ecology-reef">
+            <div class="photo-frame"><img class="depth-image" src="./assets/reefs.webp" alt="Mussel ropes and glassweed exposed in Nera's shallow tidal pools" width="1480" height="986" loading="lazy"></div>
+            <figcaption>Nera · Tidal growing beds</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="power" class="scene power section-pad" data-scene="The Common Mark">
+      <div class="shader-field shader-power" data-shader="ribbon" aria-hidden="true"></div>
+      <div class="wrap power-layout">
+        <div class="section-intro">
+          <p class="eyebrow">The Assembly of Tiers</p>
+          <h2 tabindex="-1">Who gets to <br>change the line<span class="accent">?</span></h2>
+          <p><em>Sa en</em> meant “common mark” before it meant a people. One tide gauge made the cities legible to each other. A shared law governs who can move that line and who has to live with the consequences.</p>
+        </div>
+        <div class="council">
+          <div class="council-header"><span>Assembly seats</span><strong>18</strong></div>
+          <div class="seat-grid" aria-label="Six seats per city, two per tier">
+            <div><span>Tev</span><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div><span>Nera</span><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div><span>Vel</span><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="council-rule"><strong>10</strong><span>votes for routine spending</span></div>
+          <div class="council-rule"><strong>12</strong><span>votes and consent of the affected city to redirect a permanent flow</span></div>
+          <p>Each city elects two people from each of its three tiers. The Hall of Measures publishes the gauges, contracts and channel plans they vote on.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="history" class="scene history section-pad" data-scene="The Chronicle">
+      <div class="wrap">
+        <div class="section-intro">
+          <p class="eyebrow">The Reckoning</p>
+          <h2 tabindex="-1">From a mark <br>to a treaty<span class="accent">.</span></h2>
+          <p>A working tide table was the first thing the cities agreed on. It took a disaster before they recognised the right to use the high passages.</p>
+        </div>
+        <div class="timeline" data-tabs>
+          <div class="timeline-track" role="tablist" aria-label="Years of the Reckoning">
+            <button id="year-0" role="tab" aria-controls="event-0" aria-selected="true" type="button">0</button>
+            <button id="year-117" role="tab" aria-controls="event-117" aria-selected="false" tabindex="-1" type="button">117</button>
+            <button id="year-118" role="tab" aria-controls="event-118" aria-selected="false" tabindex="-1" type="button">118</button>
+            <button id="year-203" role="tab" aria-controls="event-203" aria-selected="false" tabindex="-1" type="button">203</button>
+            <button id="year-244" role="tab" aria-controls="event-244" aria-selected="false" tabindex="-1" type="button">244</button>
+            <button id="year-370" role="tab" aria-controls="event-370" aria-selected="false" tabindex="-1" type="button">370</button>
+          </div>
+          <article id="event-0" class="timeline-event" role="tabpanel" tabindex="0" aria-labelledby="year-0"><div class="event-year" aria-hidden="true">0<span>.</span></div><div><h3>The Common Mark</h3><p>Three settlements calibrate their gauges against one reference and begin dating their records by a shared calendar.</p></div></article>
+          <article id="event-117" class="timeline-event" role="tabpanel" tabindex="0" aria-labelledby="year-117" hidden><div class="event-year" aria-hidden="true">117<span>.</span></div><div><h3>The Black Salt Storm</h3><p>A damaged sign, the wrong command and a locked private gangway delay evacuation. The combined register lists 612 deaths.</p></div></article>
+          <article id="event-118" class="timeline-event" role="tabpanel" tabindex="0" aria-labelledby="year-118" hidden><div class="event-year" aria-hidden="true">118<span>.</span></div><div><h3>The Treaty of Three Terraces</h3><p>The high passages become public. The cities establish the Assembly of Tiers and the Hall of Measures.</p></div></article>
+          <article id="event-203" class="timeline-event" role="tabpanel" tabindex="0" aria-labelledby="year-203" hidden><div class="event-year" aria-hidden="true">203<span>.</span></div><div><h3>A Voice on a Disc</h3><p>Vel opens its first recording office. Written rules define how to store, copy and verify a recorded testimony.</p></div></article>
+          <article id="event-244" class="timeline-event" role="tabpanel" tabindex="0" aria-labelledby="year-244" hidden><div class="event-year" aria-hidden="true">244<span>.</span></div><div><h3>The Open Archive</h3><p>Districts receive funded recording time. Anyone involved in a hearing can add a correction to the public record.</p></div></article>
+          <article id="event-370" class="timeline-event" role="tabpanel" tabindex="0" aria-labelledby="year-370" hidden><div class="event-year" aria-hidden="true">370<span>.</span></div><div><h3>The Third Surge</h3><p>Water reaches +6.8 m. Higher shelters stay accessible, but Nera loses lower walkways and part of its mussel beds.</p></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="archive" class="scene archive section-pad" data-scene="Voices in Bronze">
+      <div class="wrap archive-layout">
+        <div class="archive-copy">
+          <h2 tabindex="-1">Voices <br>in bronze<span class="accent">.</span></h2>
+          <p>A horn directs a voice towards a diaphragm. A stylus turns its vibrations into a groove on a wax master. A bronze copy preserves the sound. When the recording is hard to hear, a written transcript helps the listener check the wording.</p>
+          <dl class="witness-words"><div><dt>ve</dt><dd>I saw it</dd></div><div><dt>lu</dt><dd>the record says</dd></div><div><dt>ta</dt><dd>I was told</dd></div></dl>
+          <blockquote>“Show me where you saw it.”<cite>Am ve sa · Saen expression</cite></blockquote>
+          <button id="signal" class="outline-button signal" type="button" aria-pressed="false"><span data-icon="volume"></span><span>Hear the market signal</span></button>
+          <p id="signal-status" class="archive-note" aria-live="polite">A reconstruction of the three short strikes that open the lower market.</p>
+        </div>
+        <figure class="artifact-image tilt-card">
+          <div class="photo-frame"><img class="depth-image" src="./assets/record.webp" alt="A grooved bronze recording disc, bone stylus and resonator" width="1250" height="938" loading="lazy"></div>
+          <div class="shader-field shader-archive" data-shader="bell" aria-hidden="true"></div>
+          <figcaption>A recording disc and its bone stylus</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="memory" class="scene memory scene-landscape" data-scene="The Empty Stair">
+      <div class="landscape-photo"><img class="depth-image" src="./assets/memorial.webp" alt="An empty wet stairway lined by lamps at dusk" width="1680" height="945" loading="lazy"></div>
+      <div class="shader-field shader-memory" data-shader="liquid" aria-hidden="true"></div>
+      <div class="wrap landscape-content">
+        <div class="section-intro">
+          <p class="eyebrow">The vigil</p>
+          <h2 tabindex="-1">The Empty Stair<span class="accent">.</span></h2>
+          <p>On the anniversary of the Black Salt Storm, people leave one flight clear. Families light lamps and read out the names of those who did not return. The same landing must stay clear whenever the city evacuates.</p>
+          <p>Some believe the stair marks the place where human voices give way to the sea. For others, it is a promise about who has the right to pass.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="threshold" class="scene threshold section-pad" data-scene="The Eastern Barrier">
+      <div class="wrap">
+        <div class="section-intro">
+          <p class="eyebrow">Year 371</p>
+          <h2 tabindex="-1">The next surge<span class="accent">.</span></h2>
+          <p>After three surges in Year 370, engineers propose a +7.2 m barrier around Tev’s inner harbour. Its gates would stay open on ordinary days. Closing them during a surge would redirect part of the flow through a channel beside Nera.</p>
+        </div>
+        <figure class="storm-image">
+          <div class="photo-frame"><img class="depth-image" src="./assets/storm.webp" alt="Storm water churning outside the eastern sea wall" width="1680" height="945" loading="lazy"></div>
+          <div class="shader-field shader-threshold" data-shader="stream" aria-hidden="true"></div>
+          <figcaption>The eastern approach during a storm surge</figcaption>
+        </figure>
+        <blockquote class="threshold-quote">“If you block the water I use, I’ll be standing on your staircase asking for help. Invite me before the vote.”<cite>Letter from an outer landing</cite></blockquote>
+      </div>
+    </section>
+
+    <section id="choice" class="scene choice section-pad" data-scene="The Vote">
+      <div class="shader-field shader-choice" data-shader="matrix" aria-hidden="true"></div>
+      <div class="wrap">
+        <div class="section-intro choice-intro">
+          <h2 tabindex="-1">Who should vote<span class="accent">?</span></h2>
+          <p>The Assembly has three options. Nera can withhold its consent. The boat crews at the outer landings depend on the channel and have no seat in the vote.</p>
+        </div>
+        <div class="decision" data-tabs>
+          <div role="tablist" aria-label="Options before the Assembly">
+            <button type="button" role="tab" id="gate-tab" aria-controls="gate-panel" aria-selected="true">Build the barrier</button>
+            <button type="button" role="tab" id="upper-tab" aria-controls="upper-panel" aria-selected="false" tabindex="-1">Build the high route</button>
+            <button type="button" role="tab" id="measure-tab" aria-controls="measure-panel" aria-selected="false" tabindex="-1">Wait and measure</button>
+          </div>
+          <div id="gate-panel" class="decision-result" role="tabpanel" tabindex="0" aria-labelledby="gate-tab"><div><span>What it protects</span><h3>Tev’s harbour can stay open during some surges.</h3></div><div><span>What it costs</span><p>Nera gives up part of its working shore for a diversion channel. Faster water could damage its docks and mussel beds.</p></div></div>
+          <div id="upper-panel" class="decision-result" role="tabpanel" tabindex="0" aria-labelledby="upper-tab" hidden><div><span>What it protects</span><h3>The three cities get a dry freight route above +8 m.</h3></div><div><span>What it costs</span><p>Construction takes several years and draws on Vel’s budget and masons. Severe surges still close Tev’s harbour.</p></div></div>
+          <div id="measure-panel" class="decision-result" role="tabpanel" tabindex="0" aria-labelledby="measure-tab" hidden><div><span>What it protects</span><h3>All three cities get a shared record of the flow.</h3></div><div><span>What it costs</span><p>A storm can arrive before the vote. The observation period can also end without a strong enough surge to settle the question.</p></div></div>
+        </div>
+        <p class="choice-law"><span data-icon="landmark"></span> The barrier requires 12 of 18 votes and Nera’s consent.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="wrap">
+      <a class="brand" href="#home" aria-label="Return to Saen home"><span class="sigil" aria-hidden="true"><i></i><i></i><i></i></span><span>SAEN</span></a>
+      <p>Atlas of the Tide · An original fictional civilization</p>
+      <nav aria-label="Project information"><a href="https://github.com/komrxn/saen-tidal-atlas">Source &amp; credits</a></nav>
+    </div>
+  </footer>
+  <div class="present-bar" hidden aria-label="Presentation controls">
+    <button class="outline-button" id="present-close" type="button" aria-label="Exit presentation"><span data-icon="close"></span><span>Exit</span></button>
+    <p id="present-status" aria-live="polite"></p>
+    <div>
+      <button class="outline-button icon-button" id="present-prev" type="button" aria-label="Previous checkpoint"><span data-icon="left"></span></button>
+      <button class="outline-button icon-button" id="present-next" type="button" aria-label="Next checkpoint"><span data-icon="right"></span></button>
+    </div>
+  </div>
+  <noscript><p class="noscript">The exhibition text is available now. Enable JavaScript to use the tide model and presentation mode.</p></noscript>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
